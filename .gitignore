@@ -1,0 +1,29 @@
+# data & artifacts — never commit
+data/
+models/
+runs/
+*.jsonl
+*.parquet
+*.safetensors
+*.gguf
+*.pt
+*.bin
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.egg-info/
+dist/
+build/
+
+# tooling
+.ipynb_checkpoints/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+!data/incoming/.gitkeep
+!models/.gitkeep
+!runs/.gitkeep
