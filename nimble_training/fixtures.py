@@ -6,7 +6,8 @@ from nimble_training import REPO_ROOT
 
 FIXTURES = REPO_ROOT / "tests" / "fixtures"
 SYNTHETIC_HEADER = "[SYNTHETIC PERFORMANCE FIXTURE - NOT A REAL CARD - DO NOT USE FOR QUALITY METRICS]\n"
-SIZES = (512, 2048, 4096, 8000)
+# The bare contract card is already ~590 tokens, so 512 is impossible; 7500 + prompt overhead stays under Nimble's 8192 limit.
+SIZES = (2048, 4096, 7500)
 
 # Question for the contract's `tp_hit` (contract section 1; Nimble type `boolean`, contract type `noul`).
 TP_HIT_QUESTION = "Дойдёт ли цена до take-profit раньше, чем до stop-loss, в течение горизонта сигнала?"
