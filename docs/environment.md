@@ -24,3 +24,18 @@ Source: `https://github.com/Dao-AILab/causal-conv1d/releases/download/v1.7.0/cau
 
 Submodule `third_party/nimble` pinned to `4edb0703a2e75d0170c3a45645a1961f4d1a2867`. Not a pip package: `nimble_training/__init__.py`
 puts it on `sys.path`. Never edited in place.
+
+## Models (`configs/models.yaml`, downloaded by `scripts/download_models.py` into `models/hf/` on the GPU server)
+
+| Item | Pin |
+|---|---|
+| Adapter `bespokelabs/Bespoke-Nimble-9B-v3` | `8e927b9b4afdbb14479fac10a7364d1a695be208` |
+| Base `Qwen/Qwen3.5-9B` (from adapter `schema_config.json`) | `c202236235762e1c871ad0ccb60c8ee5ba337b9a` |
+| `adapter_model.safetensors` sha256 | `070d80aca59ab5f36cf5ab0e0f86003d28da97496702865a8eaa59586b646bc4` |
+| Disk | base+adapter 19 GB in `models/hf/blobs` |
+
+Re-running the script downloads nothing (about 5 s). 
+
+**Deviation:** Nimble's `validate_contract` (pinned commit) rejects the v3 `schema_config.json` (the saved contract predates the
+`candidate_schema.py` hash and `wide_system_prompt` fields). `nimble_training/contract.py` checks task, candidate codes/token ids and
+the hashes of `parallel_schema.py` / `extended_schema.py` instead, and returns the same prompt builder. All of those match.

@@ -1,0 +1,176 @@
+[SYNTHETIC PERFORMANCE FIXTURE - NOT A REAL CARD - DO NOT USE FOR QUALITY METRICS]
+SETUP
+Symbol: SOLUSDT (USDT-M perpetual). Direction: LONG. Timeframe: 15m.
+Entry 142.30, stop-loss 139.80 (-1.76%), take-profit 147.30 (+3.51%), risk/reward 2.0.
+Session: ACTIVE, 2026-10-16 12:15 Asia/Almaty (Thursday).
+
+TREND
+EMA 20/50/200 aligned bullish on 15m. 1h trend: bullish. 4h trend: neutral. ADX 27 (trending).
+
+MOMENTUM
+RSI(14) 58, rising from 44 over last 6 bars. MACD histogram positive and expanding. Stochastic RSI 71.
+
+VOLATILITY
+ATR(14) 1.9% of price, 62nd percentile over 30 days. Bollinger width normal, no squeeze.
+
+VOLUME
+Volume 1.6x SMA(20). OBV rising. 24h quote volume 412M USDT.
+
+MARKET STRUCTURE
+Break of structure confirmed on 15m (higher high above 141.90). Last swing low 139.95.
+
+DERIVATIVES
+Funding rate +0.012% (neutral). Open interest +3.1% over 4h. Liquidations last 1h: 2.4M USDT, 78% shorts.
+
+BTC CONTEXT
+BTC 15m trend bullish, 1h bullish. Correlation(30d) with BTC: 0.81 (high). BTC direction aligned with signal.
+
+SCORE
+Technical score 86.2 of 100. Confluence 6 of 7: ema_alignment, htf_1h_aligned, macd_bullish, volume_above_avg, bos_confirmed, btc_aligned.
+
+NEWS (last 24h)
+[2026-10-16 05:40 UTC] Solana Foundation announces Firedancer mainnet rollout schedule. (CryptoPanic, bullish votes 71%)
+[2026-10-15 22:10 UTC] Binance adds SOL/USDT to margin cross 10x list. (Binance announcements)
+No negative events found.
+
+[2026-10-15 00:00 UTC] Synthetic filler event 0: exchange listing update, liquidity report and funding note number 0. (Synthetic, votes 50%)
+[2026-10-15 00:07 UTC] Synthetic filler event 1: exchange listing update, liquidity report and funding note number 1. (Synthetic, votes 51%)
+[2026-10-15 00:14 UTC] Synthetic filler event 2: exchange listing update, liquidity report and funding note number 2. (Synthetic, votes 52%)
+[2026-10-15 00:21 UTC] Synthetic filler event 3: exchange listing update, liquidity report and funding note number 3. (Synthetic, votes 53%)
+[2026-10-15 00:28 UTC] Synthetic filler event 4: exchange listing update, liquidity report and funding note number 4. (Synthetic, votes 54%)
+[2026-10-15 00:35 UTC] Synthetic filler event 5: exchange listing update, liquidity report and funding note number 5. (Synthetic, votes 55%)
+[2026-10-15 00:42 UTC] Synthetic filler event 6: exchange listing update, liquidity report and funding note number 6. (Synthetic, votes 56%)
+[2026-10-15 00:49 UTC] Synthetic filler event 7: exchange listing update, liquidity report and funding note number 7. (Synthetic, votes 57%)
+[2026-10-15 00:56 UTC] Synthetic filler event 8: exchange listing update, liquidity report and funding note number 8. (Synthetic, votes 58%)
+[2026-10-15 00:03 UTC] Synthetic filler event 9: exchange listing update, liquidity report and funding note number 9. (Synthetic, votes 59%)
+[2026-10-15 00:10 UTC] Synthetic filler event 10: exchange listing update, liquidity report and funding note number 10. (Synthetic, votes 60%)
+[2026-10-15 00:17 UTC] Synthetic filler event 11: exchange listing update, liquidity report and funding note number 11. (Synthetic, votes 61%)
+[2026-10-15 00:24 UTC] Synthetic filler event 12: exchange listing update, liquidity report and funding note number 12. (Synthetic, votes 62%)
+[2026-10-15 00:31 UTC] Synthetic filler event 13: exchange listing update, liquidity report and funding note number 13. (Synthetic, votes 63%)
+[2026-10-15 00:38 UTC] Synthetic filler event 14: exchange listing update, liquidity report and funding note number 14. (Synthetic, votes 64%)
+[2026-10-15 00:45 UTC] Synthetic filler event 15: exchange listing update, liquidity report and funding note number 15. (Synthetic, votes 65%)
+[2026-10-15 00:52 UTC] Synthetic filler event 16: exchange listing update, liquidity report and funding note number 16. (Synthetic, votes 66%)
+[2026-10-15 00:59 UTC] Synthetic filler event 17: exchange listing update, liquidity report and funding note number 17. (Synthetic, votes 67%)
+[2026-10-15 00:06 UTC] Synthetic filler event 18: exchange listing update, liquidity report and funding note number 18. (Synthetic, votes 68%)
+[2026-10-15 00:13 UTC] Synthetic filler event 19: exchange listing update, liquidity report and funding note number 19. (Synthetic, votes 69%)
+[2026-10-15 00:20 UTC] Synthetic filler event 20: exchange listing update, liquidity report and funding note number 20. (Synthetic, votes 70%)
+[2026-10-15 00:27 UTC] Synthetic filler event 21: exchange listing update, liquidity report and funding note number 21. (Synthetic, votes 71%)
+[2026-10-15 00:34 UTC] Synthetic filler event 22: exchange listing update, liquidity report and funding note number 22. (Synthetic, votes 72%)
+[2026-10-15 00:41 UTC] Synthetic filler event 23: exchange listing update, liquidity report and funding note number 23. (Synthetic, votes 73%)
+[2026-10-15 00:48 UTC] Synthetic filler event 24: exchange listing update, liquidity report and funding note number 24. (Synthetic, votes 74%)
+[2026-10-15 00:55 UTC] Synthetic filler event 25: exchange listing update, liquidity report and funding note number 25. (Synthetic, votes 75%)
+[2026-10-15 00:02 UTC] Synthetic filler event 26: exchange listing update, liquidity report and funding note number 26. (Synthetic, votes 76%)
+[2026-10-15 00:09 UTC] Synthetic filler event 27: exchange listing update, liquidity report and funding note number 27. (Synthetic, votes 77%)
+[2026-10-15 00:16 UTC] Synthetic filler event 28: exchange listing update, liquidity report and funding note number 28. (Synthetic, votes 78%)
+[2026-10-15 00:23 UTC] Synthetic filler event 29: exchange listing update, liquidity report and funding note number 29. (Synthetic, votes 79%)
+[2026-10-15 00:30 UTC] Synthetic filler event 30: exchange listing update, liquidity report and funding note number 30. (Synthetic, votes 80%)
+[2026-10-15 00:37 UTC] Synthetic filler event 31: exchange listing update, liquidity report and funding note number 31. (Synthetic, votes 81%)
+[2026-10-15 00:44 UTC] Synthetic filler event 32: exchange listing update, liquidity report and funding note number 32. (Synthetic, votes 82%)
+[2026-10-15 00:51 UTC] Synthetic filler event 33: exchange listing update, liquidity report and funding note number 33. (Synthetic, votes 83%)
+[2026-10-15 00:58 UTC] Synthetic filler event 34: exchange listing update, liquidity report and funding note number 34. (Synthetic, votes 84%)
+[2026-10-15 00:05 UTC] Synthetic filler event 35: exchange listing update, liquidity report and funding note number 35. (Synthetic, votes 85%)
+[2026-10-15 00:12 UTC] Synthetic filler event 36: exchange listing update, liquidity report and funding note number 36. (Synthetic, votes 86%)
+[2026-10-15 00:19 UTC] Synthetic filler event 37: exchange listing update, liquidity report and funding note number 37. (Synthetic, votes 87%)
+[2026-10-15 00:26 UTC] Synthetic filler event 38: exchange listing update, liquidity report and funding note number 38. (Synthetic, votes 88%)
+[2026-10-15 00:33 UTC] Synthetic filler event 39: exchange listing update, liquidity report and funding note number 39. (Synthetic, votes 89%)
+[2026-10-15 00:40 UTC] Synthetic filler event 40: exchange listing update, liquidity report and funding note number 40. (Synthetic, votes 50%)
+[2026-10-15 00:47 UTC] Synthetic filler event 41: exchange listing update, liquidity report and funding note number 41. (Synthetic, votes 51%)
+[2026-10-15 00:54 UTC] Synthetic filler event 42: exchange listing update, liquidity report and funding note number 42. (Synthetic, votes 52%)
+[2026-10-15 00:01 UTC] Synthetic filler event 43: exchange listing update, liquidity report and funding note number 43. (Synthetic, votes 53%)
+[2026-10-15 00:08 UTC] Synthetic filler event 44: exchange listing update, liquidity report and funding note number 44. (Synthetic, votes 54%)
+[2026-10-15 00:15 UTC] Synthetic filler event 45: exchange listing update, liquidity report and funding note number 45. (Synthetic, votes 55%)
+[2026-10-15 00:22 UTC] Synthetic filler event 46: exchange listing update, liquidity report and funding note number 46. (Synthetic, votes 56%)
+[2026-10-15 00:29 UTC] Synthetic filler event 47: exchange listing update, liquidity report and funding note number 47. (Synthetic, votes 57%)
+[2026-10-15 00:36 UTC] Synthetic filler event 48: exchange listing update, liquidity report and funding note number 48. (Synthetic, votes 58%)
+[2026-10-15 00:43 UTC] Synthetic filler event 49: exchange listing update, liquidity report and funding note number 49. (Synthetic, votes 59%)
+[2026-10-15 00:50 UTC] Synthetic filler event 50: exchange listing update, liquidity report and funding note number 50. (Synthetic, votes 60%)
+[2026-10-15 00:57 UTC] Synthetic filler event 51: exchange listing update, liquidity report and funding note number 51. (Synthetic, votes 61%)
+[2026-10-15 00:04 UTC] Synthetic filler event 52: exchange listing update, liquidity report and funding note number 52. (Synthetic, votes 62%)
+[2026-10-15 00:11 UTC] Synthetic filler event 53: exchange listing update, liquidity report and funding note number 53. (Synthetic, votes 63%)
+[2026-10-15 00:18 UTC] Synthetic filler event 54: exchange listing update, liquidity report and funding note number 54. (Synthetic, votes 64%)
+[2026-10-15 00:25 UTC] Synthetic filler event 55: exchange listing update, liquidity report and funding note number 55. (Synthetic, votes 65%)
+[2026-10-15 00:32 UTC] Synthetic filler event 56: exchange listing update, liquidity report and funding note number 56. (Synthetic, votes 66%)
+[2026-10-15 00:39 UTC] Synthetic filler event 57: exchange listing update, liquidity report and funding note number 57. (Synthetic, votes 67%)
+[2026-10-15 00:46 UTC] Synthetic filler event 58: exchange listing update, liquidity report and funding note number 58. (Synthetic, votes 68%)
+[2026-10-15 00:53 UTC] Synthetic filler event 59: exchange listing update, liquidity report and funding note number 59. (Synthetic, votes 69%)
+[2026-10-15 01:00 UTC] Synthetic filler event 60: exchange listing update, liquidity report and funding note number 60. (Synthetic, votes 70%)
+[2026-10-15 01:07 UTC] Synthetic filler event 61: exchange listing update, liquidity report and funding note number 61. (Synthetic, votes 71%)
+[2026-10-15 01:14 UTC] Synthetic filler event 62: exchange listing update, liquidity report and funding note number 62. (Synthetic, votes 72%)
+[2026-10-15 01:21 UTC] Synthetic filler event 63: exchange listing update, liquidity report and funding note number 63. (Synthetic, votes 73%)
+[2026-10-15 01:28 UTC] Synthetic filler event 64: exchange listing update, liquidity report and funding note number 64. (Synthetic, votes 74%)
+[2026-10-15 01:35 UTC] Synthetic filler event 65: exchange listing update, liquidity report and funding note number 65. (Synthetic, votes 75%)
+[2026-10-15 01:42 UTC] Synthetic filler event 66: exchange listing update, liquidity report and funding note number 66. (Synthetic, votes 76%)
+[2026-10-15 01:49 UTC] Synthetic filler event 67: exchange listing update, liquidity report and funding note number 67. (Synthetic, votes 77%)
+[2026-10-15 01:56 UTC] Synthetic filler event 68: exchange listing update, liquidity report and funding note number 68. (Synthetic, votes 78%)
+[2026-10-15 01:03 UTC] Synthetic filler event 69: exchange listing update, liquidity report and funding note number 69. (Synthetic, votes 79%)
+[2026-10-15 01:10 UTC] Synthetic filler event 70: exchange listing update, liquidity report and funding note number 70. (Synthetic, votes 80%)
+[2026-10-15 01:17 UTC] Synthetic filler event 71: exchange listing update, liquidity report and funding note number 71. (Synthetic, votes 81%)
+[2026-10-15 01:24 UTC] Synthetic filler event 72: exchange listing update, liquidity report and funding note number 72. (Synthetic, votes 82%)
+[2026-10-15 01:31 UTC] Synthetic filler event 73: exchange listing update, liquidity report and funding note number 73. (Synthetic, votes 83%)
+[2026-10-15 01:38 UTC] Synthetic filler event 74: exchange listing update, liquidity report and funding note number 74. (Synthetic, votes 84%)
+[2026-10-15 01:45 UTC] Synthetic filler event 75: exchange listing update, liquidity report and funding note number 75. (Synthetic, votes 85%)
+[2026-10-15 01:52 UTC] Synthetic filler event 76: exchange listing update, liquidity report and funding note number 76. (Synthetic, votes 86%)
+[2026-10-15 01:59 UTC] Synthetic filler event 77: exchange listing update, liquidity report and funding note number 77. (Synthetic, votes 87%)
+[2026-10-15 01:06 UTC] Synthetic filler event 78: exchange listing update, liquidity report and funding note number 78. (Synthetic, votes 88%)
+[2026-10-15 01:13 UTC] Synthetic filler event 79: exchange listing update, liquidity report and funding note number 79. (Synthetic, votes 89%)
+[2026-10-15 01:20 UTC] Synthetic filler event 80: exchange listing update, liquidity report and funding note number 80. (Synthetic, votes 50%)
+[2026-10-15 01:27 UTC] Synthetic filler event 81: exchange listing update, liquidity report and funding note number 81. (Synthetic, votes 51%)
+[2026-10-15 01:34 UTC] Synthetic filler event 82: exchange listing update, liquidity report and funding note number 82. (Synthetic, votes 52%)
+[2026-10-15 01:41 UTC] Synthetic filler event 83: exchange listing update, liquidity report and funding note number 83. (Synthetic, votes 53%)
+[2026-10-15 01:48 UTC] Synthetic filler event 84: exchange listing update, liquidity report and funding note number 84. (Synthetic, votes 54%)
+[2026-10-15 01:55 UTC] Synthetic filler event 85: exchange listing update, liquidity report and funding note number 85. (Synthetic, votes 55%)
+[2026-10-15 01:02 UTC] Synthetic filler event 86: exchange listing update, liquidity report and funding note number 86. (Synthetic, votes 56%)
+[2026-10-15 01:09 UTC] Synthetic filler event 87: exchange listing update, liquidity report and funding note number 87. (Synthetic, votes 57%)
+[2026-10-15 01:16 UTC] Synthetic filler event 88: exchange listing update, liquidity report and funding note number 88. (Synthetic, votes 58%)
+[2026-10-15 01:23 UTC] Synthetic filler event 89: exchange listing update, liquidity report and funding note number 89. (Synthetic, votes 59%)
+[2026-10-15 01:30 UTC] Synthetic filler event 90: exchange listing update, liquidity report and funding note number 90. (Synthetic, votes 60%)
+[2026-10-15 01:37 UTC] Synthetic filler event 91: exchange listing update, liquidity report and funding note number 91. (Synthetic, votes 61%)
+[2026-10-15 01:44 UTC] Synthetic filler event 92: exchange listing update, liquidity report and funding note number 92. (Synthetic, votes 62%)
+[2026-10-15 01:51 UTC] Synthetic filler event 93: exchange listing update, liquidity report and funding note number 93. (Synthetic, votes 63%)
+[2026-10-15 01:58 UTC] Synthetic filler event 94: exchange listing update, liquidity report and funding note number 94. (Synthetic, votes 64%)
+[2026-10-15 01:05 UTC] Synthetic filler event 95: exchange listing update, liquidity report and funding note number 95. (Synthetic, votes 65%)
+[2026-10-15 01:12 UTC] Synthetic filler event 96: exchange listing update, liquidity report and funding note number 96. (Synthetic, votes 66%)
+[2026-10-15 01:19 UTC] Synthetic filler event 97: exchange listing update, liquidity report and funding note number 97. (Synthetic, votes 67%)
+[2026-10-15 01:26 UTC] Synthetic filler event 98: exchange listing update, liquidity report and funding note number 98. (Synthetic, votes 68%)
+[2026-10-15 01:33 UTC] Synthetic filler event 99: exchange listing update, liquidity report and funding note number 99. (Synthetic, votes 69%)
+[2026-10-15 01:40 UTC] Synthetic filler event 100: exchange listing update, liquidity report and funding note number 100. (Synthetic, votes 70%)
+[2026-10-15 01:47 UTC] Synthetic filler event 101: exchange listing update, liquidity report and funding note number 101. (Synthetic, votes 71%)
+[2026-10-15 01:54 UTC] Synthetic filler event 102: exchange listing update, liquidity report and funding note number 102. (Synthetic, votes 72%)
+[2026-10-15 01:01 UTC] Synthetic filler event 103: exchange listing update, liquidity report and funding note number 103. (Synthetic, votes 73%)
+[2026-10-15 01:08 UTC] Synthetic filler event 104: exchange listing update, liquidity report and funding note number 104. (Synthetic, votes 74%)
+[2026-10-15 01:15 UTC] Synthetic filler event 105: exchange listing update, liquidity report and funding note number 105. (Synthetic, votes 75%)
+[2026-10-15 01:22 UTC] Synthetic filler event 106: exchange listing update, liquidity report and funding note number 106. (Synthetic, votes 76%)
+[2026-10-15 01:29 UTC] Synthetic filler event 107: exchange listing update, liquidity report and funding note number 107. (Synthetic, votes 77%)
+[2026-10-15 01:36 UTC] Synthetic filler event 108: exchange listing update, liquidity report and funding note number 108. (Synthetic, votes 78%)
+[2026-10-15 01:43 UTC] Synthetic filler event 109: exchange listing update, liquidity report and funding note number 109. (Synthetic, votes 79%)
+[2026-10-15 01:50 UTC] Synthetic filler event 110: exchange listing update, liquidity report and funding note number 110. (Synthetic, votes 80%)
+[2026-10-15 01:57 UTC] Synthetic filler event 111: exchange listing update, liquidity report and funding note number 111. (Synthetic, votes 81%)
+[2026-10-15 01:04 UTC] Synthetic filler event 112: exchange listing update, liquidity report and funding note number 112. (Synthetic, votes 82%)
+[2026-10-15 01:11 UTC] Synthetic filler event 113: exchange listing update, liquidity report and funding note number 113. (Synthetic, votes 83%)
+[2026-10-15 01:18 UTC] Synthetic filler event 114: exchange listing update, liquidity report and funding note number 114. (Synthetic, votes 84%)
+[2026-10-15 01:25 UTC] Synthetic filler event 115: exchange listing update, liquidity report and funding note number 115. (Synthetic, votes 85%)
+[2026-10-15 01:32 UTC] Synthetic filler event 116: exchange listing update, liquidity report and funding note number 116. (Synthetic, votes 86%)
+[2026-10-15 01:39 UTC] Synthetic filler event 117: exchange listing update, liquidity report and funding note number 117. (Synthetic, votes 87%)
+[2026-10-15 01:46 UTC] Synthetic filler event 118: exchange listing update, liquidity report and funding note number 118. (Synthetic, votes 88%)
+[2026-10-15 01:53 UTC] Synthetic filler event 119: exchange listing update, liquidity report and funding note number 119. (Synthetic, votes 89%)
+[2026-10-15 02:00 UTC] Synthetic filler event 120: exchange listing update, liquidity report and funding note number 120. (Synthetic, votes 50%)
+[2026-10-15 02:07 UTC] Synthetic filler event 121: exchange listing update, liquidity report and funding note number 121. (Synthetic, votes 51%)
+[2026-10-15 02:14 UTC] Synthetic filler event 122: exchange listing update, liquidity report and funding note number 122. (Synthetic, votes 52%)
+[2026-10-15 02:21 UTC] Synthetic filler event 123: exchange listing update, liquidity report and funding note number 123. (Synthetic, votes 53%)
+[2026-10-15 02:28 UTC] Synthetic filler event 124: exchange listing update, liquidity report and funding note number 124. (Synthetic, votes 54%)
+[2026-10-15 02:35 UTC] Synthetic filler event 125: exchange listing update, liquidity report and funding note number 125. (Synthetic, votes 55%)
+[2026-10-15 02:42 UTC] Synthetic filler event 126: exchange listing update, liquidity report and funding note number 126. (Synthetic, votes 56%)
+[2026-10-15 02:49 UTC] Synthetic filler event 127: exchange listing update, liquidity report and funding note number 127. (Synthetic, votes 57%)
+[2026-10-15 02:56 UTC] Synthetic filler event 128: exchange listing update, liquidity report and funding note number 128. (Synthetic, votes 58%)
+[2026-10-15 02:03 UTC] Synthetic filler event 129: exchange listing update, liquidity report and funding note number 129. (Synthetic, votes 59%)
+[2026-10-15 02:10 UTC] Synthetic filler event 130: exchange listing update, liquidity report and funding note number 130. (Synthetic, votes 60%)
+[2026-10-15 02:17 UTC] Synthetic filler event 131: exchange listing update, liquidity report and funding note number 131. (Synthetic, votes 61%)
+[2026-10-15 02:24 UTC] Synthetic filler event 132: exchange listing update, liquidity report and funding note number 132. (Synthetic, votes 62%)
+[2026-10-15 02:31 UTC] Synthetic filler event 133: exchange listing update, liquidity report and funding note number 133. (Synthetic, votes 63%)
+[2026-10-15 02:38 UTC] Synthetic filler event 134: exchange listing update, liquidity report and funding note number 134. (Synthetic, votes 64%)
+[2026-10-15 02:45 UTC] Synthetic filler event 135: exchange listing update, liquidity report and funding note number 135. (Synthetic, votes 65%)
+[2026-10-15 02:52 UTC] Synthetic filler event 136: exchange listing update, liquidity report and funding note number 136. (Synthetic, votes 66%)
+[2026-10-15 02:59 UTC] Synthetic filler event 137: exchange listing update, liquidity report and funding note number 137. (Synthetic, votes 67%)
+
+MARKET SENTIMENT
+Fear & Greed index 61 (Greed), yesterday 55.

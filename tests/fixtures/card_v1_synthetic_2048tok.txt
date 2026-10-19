@@ -1,0 +1,68 @@
+[SYNTHETIC PERFORMANCE FIXTURE - NOT A REAL CARD - DO NOT USE FOR QUALITY METRICS]
+SETUP
+Symbol: SOLUSDT (USDT-M perpetual). Direction: LONG. Timeframe: 15m.
+Entry 142.30, stop-loss 139.80 (-1.76%), take-profit 147.30 (+3.51%), risk/reward 2.0.
+Session: ACTIVE, 2026-10-16 12:15 Asia/Almaty (Thursday).
+
+TREND
+EMA 20/50/200 aligned bullish on 15m. 1h trend: bullish. 4h trend: neutral. ADX 27 (trending).
+
+MOMENTUM
+RSI(14) 58, rising from 44 over last 6 bars. MACD histogram positive and expanding. Stochastic RSI 71.
+
+VOLATILITY
+ATR(14) 1.9% of price, 62nd percentile over 30 days. Bollinger width normal, no squeeze.
+
+VOLUME
+Volume 1.6x SMA(20). OBV rising. 24h quote volume 412M USDT.
+
+MARKET STRUCTURE
+Break of structure confirmed on 15m (higher high above 141.90). Last swing low 139.95.
+
+DERIVATIVES
+Funding rate +0.012% (neutral). Open interest +3.1% over 4h. Liquidations last 1h: 2.4M USDT, 78% shorts.
+
+BTC CONTEXT
+BTC 15m trend bullish, 1h bullish. Correlation(30d) with BTC: 0.81 (high). BTC direction aligned with signal.
+
+SCORE
+Technical score 86.2 of 100. Confluence 6 of 7: ema_alignment, htf_1h_aligned, macd_bullish, volume_above_avg, bos_confirmed, btc_aligned.
+
+NEWS (last 24h)
+[2026-10-16 05:40 UTC] Solana Foundation announces Firedancer mainnet rollout schedule. (CryptoPanic, bullish votes 71%)
+[2026-10-15 22:10 UTC] Binance adds SOL/USDT to margin cross 10x list. (Binance announcements)
+No negative events found.
+
+[2026-10-15 00:00 UTC] Synthetic filler event 0: exchange listing update, liquidity report and funding note number 0. (Synthetic, votes 50%)
+[2026-10-15 00:07 UTC] Synthetic filler event 1: exchange listing update, liquidity report and funding note number 1. (Synthetic, votes 51%)
+[2026-10-15 00:14 UTC] Synthetic filler event 2: exchange listing update, liquidity report and funding note number 2. (Synthetic, votes 52%)
+[2026-10-15 00:21 UTC] Synthetic filler event 3: exchange listing update, liquidity report and funding note number 3. (Synthetic, votes 53%)
+[2026-10-15 00:28 UTC] Synthetic filler event 4: exchange listing update, liquidity report and funding note number 4. (Synthetic, votes 54%)
+[2026-10-15 00:35 UTC] Synthetic filler event 5: exchange listing update, liquidity report and funding note number 5. (Synthetic, votes 55%)
+[2026-10-15 00:42 UTC] Synthetic filler event 6: exchange listing update, liquidity report and funding note number 6. (Synthetic, votes 56%)
+[2026-10-15 00:49 UTC] Synthetic filler event 7: exchange listing update, liquidity report and funding note number 7. (Synthetic, votes 57%)
+[2026-10-15 00:56 UTC] Synthetic filler event 8: exchange listing update, liquidity report and funding note number 8. (Synthetic, votes 58%)
+[2026-10-15 00:03 UTC] Synthetic filler event 9: exchange listing update, liquidity report and funding note number 9. (Synthetic, votes 59%)
+[2026-10-15 00:10 UTC] Synthetic filler event 10: exchange listing update, liquidity report and funding note number 10. (Synthetic, votes 60%)
+[2026-10-15 00:17 UTC] Synthetic filler event 11: exchange listing update, liquidity report and funding note number 11. (Synthetic, votes 61%)
+[2026-10-15 00:24 UTC] Synthetic filler event 12: exchange listing update, liquidity report and funding note number 12. (Synthetic, votes 62%)
+[2026-10-15 00:31 UTC] Synthetic filler event 13: exchange listing update, liquidity report and funding note number 13. (Synthetic, votes 63%)
+[2026-10-15 00:38 UTC] Synthetic filler event 14: exchange listing update, liquidity report and funding note number 14. (Synthetic, votes 64%)
+[2026-10-15 00:45 UTC] Synthetic filler event 15: exchange listing update, liquidity report and funding note number 15. (Synthetic, votes 65%)
+[2026-10-15 00:52 UTC] Synthetic filler event 16: exchange listing update, liquidity report and funding note number 16. (Synthetic, votes 66%)
+[2026-10-15 00:59 UTC] Synthetic filler event 17: exchange listing update, liquidity report and funding note number 17. (Synthetic, votes 67%)
+[2026-10-15 00:06 UTC] Synthetic filler event 18: exchange listing update, liquidity report and funding note number 18. (Synthetic, votes 68%)
+[2026-10-15 00:13 UTC] Synthetic filler event 19: exchange listing update, liquidity report and funding note number 19. (Synthetic, votes 69%)
+[2026-10-15 00:20 UTC] Synthetic filler event 20: exchange listing update, liquidity report and funding note number 20. (Synthetic, votes 70%)
+[2026-10-15 00:27 UTC] Synthetic filler event 21: exchange listing update, liquidity report and funding note number 21. (Synthetic, votes 71%)
+[2026-10-15 00:34 UTC] Synthetic filler event 22: exchange listing update, liquidity report and funding note number 22. (Synthetic, votes 72%)
+[2026-10-15 00:41 UTC] Synthetic filler event 23: exchange listing update, liquidity report and funding note number 23. (Synthetic, votes 73%)
+[2026-10-15 00:48 UTC] Synthetic filler event 24: exchange listing update, liquidity report and funding note number 24. (Synthetic, votes 74%)
+[2026-10-15 00:55 UTC] Synthetic filler event 25: exchange listing update, liquidity report and funding note number 25. (Synthetic, votes 75%)
+[2026-10-15 00:02 UTC] Synthetic filler event 26: exchange listing update, liquidity report and funding note number 26. (Synthetic, votes 76%)
+[2026-10-15 00:09 UTC] Synthetic filler event 27: exchange listing update, liquidity report and funding note number 27. (Synthetic, votes 77%)
+[2026-10-15 00:16 UTC] Synthetic filler event 28: exchange listing update, liquidity report and funding note number 28. (Synthetic, votes 78%)
+[2026-10-15 00:23 UTC] Synthetic filler event 29: exchange listing update, liquidity report and funding note number 29. (Synthetic, votes 79%)
+
+MARKET SENTIMENT
+Fear & Greed index 61 (Greed), yesterday 55.
