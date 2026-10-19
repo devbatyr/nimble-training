@@ -21,19 +21,19 @@ from nimble_training.contract import validate_contract
 LINEAR_ATTN_SKIP = ["linear_attn"]
 
 
-def quantization_config(skip_modules=None, cpu_offload=False):
+def quantization_config(skip_modules=None):
     from transformers import BitsAndBytesConfig
 
     return BitsAndBytesConfig(
         load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True,
         bnb_4bit_compute_dtype=torch.bfloat16,
-        llm_int8_skip_modules=skip_modules, llm_int8_enable_fp32_cpu_offload=cpu_offload,
+        llm_int8_skip_modules=skip_modules,
     )
 
 
 class QuantizedCandidateScorer:
     def __init__(self, base_path, adapter_path, model_id="bespokelabs/Bespoke-Nimble-9B-v3", revision=None,
-                 max_input_tokens=8192, temperature=1.0, skip_modules=None, visual_on_cpu=False, attention="sdpa"):
+                 max_input_tokens=8192, temperature=1.0, skip_modules=None, drop_visual=False, attention="sdpa"):
         from peft import PeftModel
         from transformers import AutoTokenizer, Qwen3_5ForConditionalGeneration
 
@@ -47,17 +47,18 @@ class QuantizedCandidateScorer:
         self.prepare_prompts = validate_contract(contract, self.tokenizer)
 
         options = dict(dtype=torch.bfloat16, attn_implementation=attention, output_loading_info=True,
-                       quantization_config=quantization_config(skip_modules, cpu_offload=visual_on_cpu))
-        if visual_on_cpu:
-            options["device_map"] = {"model.visual": "cpu", "model.language_model": 0, "lm_head": 0}
-        else:
-            options["device_map"] = {"": 0}
+                       quantization_config=quantization_config(skip_modules), device_map={"": 0})
         base, loading = Qwen3_5ForConditionalGeneration.from_pretrained(base_path, **options)
         self.loading_info = {k: v for k, v in loading.items() if v}
         peft_model = PeftModel.from_pretrained(base, adapter_path, is_trainable=False)
         self.model = peft_model.eval()
         inner = peft_model.base_model.model  # Qwen3_5ForConditionalGeneration
         self.backbone = inner.model
+        if drop_visual:
+            # Text-only scoring never calls the vision tower; accelerate cannot offload a 4-bit model to CPU
+            # (bnb meta-tensor error), so free it after loading instead.
+            self.backbone.visual = None
+            torch.cuda.empty_cache()
         self.head_weight = inner.get_output_embeddings().weight
         if self.head_weight.dtype != torch.bfloat16:
             raise RuntimeError(f"Output head is {self.head_weight.dtype}, expected an unquantized bf16 weight")

@@ -1,4 +1,4 @@
-"""Quick 4-bit load + README example. Usage: smoke_4bit.py [--skip-linear-attn] [--visual-on-cpu]"""
+"""Quick 4-bit load + README example. Usage: smoke_4bit.py [--skip-linear-attn] [--drop-visual]"""
 import argparse
 import json
 import time
@@ -11,13 +11,13 @@ from nimble_training.quantized_scorer import LINEAR_ATTN_SKIP, QuantizedCandidat
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--skip-linear-attn", action="store_true")
-ap.add_argument("--visual-on-cpu", action="store_true")
+ap.add_argument("--drop-visual", action="store_true")
 args = ap.parse_args()
 paths = json.loads((REPO_ROOT / "models/hf/paths.json").read_text())
 t = time.time()
 s = QuantizedCandidateScorer(paths["base"], paths["adapter"],
                              skip_modules=LINEAR_ATTN_SKIP if args.skip_linear_attn else None,
-                             visual_on_cpu=args.visual_on_cpu)
+                             drop_visual=args.drop_visual)
 print("load s", round(time.time() - t, 1), "loading_info", s.loading_info)
 print("alloc GiB", torch.cuda.memory_allocated() / 2**30, "reserved", torch.cuda.memory_reserved() / 2**30)
 ex = readme_example()

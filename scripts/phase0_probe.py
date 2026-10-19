@@ -1,6 +1,6 @@
 """Phase 0 measurements for the 4-bit scorer. Run on the GPU server; writes reports/phase0/probe_<variant>.json.
 
-Usage: phase0_probe.py [--variant default|visual_cpu|skip_linear_attn] [--skip-long]
+Usage: phase0_probe.py [--variant default|no_visual|skip_linear_attn] [--skip-long]
 """
 import argparse
 import json
@@ -67,7 +67,7 @@ def measure(scorer, name, context, schema):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--variant", default="default", choices=["default", "visual_cpu", "skip_linear_attn"])
+    ap.add_argument("--variant", default="default", choices=["default", "no_visual", "skip_linear_attn"])
     ap.add_argument("--skip-long", action="store_true")
     args = ap.parse_args()
     paths = json.loads((REPO_ROOT / "models/hf/paths.json").read_text())
@@ -76,7 +76,7 @@ def main():
     scorer = QuantizedCandidateScorer(
         paths["base"], paths["adapter"],
         skip_modules=LINEAR_ATTN_SKIP if args.variant == "skip_linear_attn" else None,
-        visual_on_cpu=args.variant == "visual_cpu")
+        drop_visual=args.variant == "no_visual")
     load_seconds = time.time() - started
     import bitsandbytes as bnb
     n4 = sum(isinstance(m, bnb.nn.Linear4bit) for m in scorer.model.modules())
