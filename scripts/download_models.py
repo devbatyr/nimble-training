@@ -25,15 +25,15 @@ def main() -> None:
 
     from transformers import AutoTokenizer
 
-    from nimble.training.candidate_schema import validate_contract
-
-    validate_contract(contract, AutoTokenizer.from_pretrained(paths["base"]))
-    print("validate_contract: ok")
+    from nimble_training.contract import validate_contract
 
     adapter_file = Path(paths["adapter"]) / "adapter_model.safetensors"
     sha = hashlib.sha256(adapter_file.read_bytes()).hexdigest()
     print(f"adapter_model.safetensors sha256 {sha}")
     (root / "paths.json").write_text(json.dumps({**paths, "adapter_sha256": sha}, indent=2))
+
+    validate_contract(contract, AutoTokenizer.from_pretrained(paths["base"]))
+    print("validate_contract (nimble_training.contract): ok")
 
 
 if __name__ == "__main__":
