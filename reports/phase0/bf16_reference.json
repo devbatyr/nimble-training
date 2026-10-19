@@ -1,0 +1,85 @@
+{
+  "runtime": {
+    "dtype": "bfloat16",
+    "attention": "sdpa",
+    "device_map": "auto",
+    "max_gpu_memory": "10GiB",
+    "placement": {
+      "0": 15,
+      "cpu": 22
+    },
+    "torch": "2.8.0+cu128",
+    "cuda": "12.8",
+    "hip": null,
+    "gpus": [
+      "NVIDIA GeForce RTX 3060"
+    ]
+  },
+  "temperature": 1.0,
+  "cases": {
+    "readme": {
+      "output": {
+        "priority": "HIGH",
+        "requires_review": true
+      },
+      "metrics": {
+        "mode": "independent",
+        "fields": 2,
+        "total_seconds": 1.8301752359984675,
+        "cuda_peak_active_gib": 8.1118803024292,
+        "full_vocabulary_projection": false
+      },
+      "probabilities": {
+        "priority": {
+          "HIGH": 0.9997046589851379,
+          "LOW": 0.00029536348301917315
+        },
+        "requires_review": {
+          "false": 0.024394884705543518,
+          "true": 0.9756051301956177
+        }
+      },
+      "logits": {
+        "priority": {
+          "HIGH": 19.409040451049805,
+          "LOW": 11.282032012939453
+        },
+        "requires_review": {
+          "false": 13.551240921020508,
+          "true": 17.239925384521484
+        }
+      },
+      "prompt_tokens": {
+        "priority": 233,
+        "requires_review": 234
+      }
+    },
+    "card_contract_tp_hit": {
+      "output": {
+        "tp_hit": true
+      },
+      "metrics": {
+        "mode": "independent",
+        "fields": 1,
+        "total_seconds": 1.2897174659992743,
+        "cuda_peak_active_gib": 8.15041446685791,
+        "full_vocabulary_projection": false
+      },
+      "probabilities": {
+        "tp_hit": {
+          "false": 0.07933373749256134,
+          "true": 0.9206662178039551
+        }
+      },
+      "logits": {
+        "tp_hit": {
+          "false": 13.300671577453613,
+          "true": 15.752105712890625
+        }
+      },
+      "prompt_tokens": {
+        "tp_hit": 739
+      }
+    }
+  }
+}
