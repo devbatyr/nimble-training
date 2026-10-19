@@ -1,0 +1,8 @@
+# Pinned model revisions (full HF commit hashes). Base revision comes from the adapter's schema_config.json.
+adapter:
+  repo: bespokelabs/Bespoke-Nimble-9B-v3
+  revision: 8e927b9b4afdbb14479fac10a7364d1a695be208
+base:
+  repo: Qwen/Qwen3.5-9B
+  revision: c202236235762e1c871ad0ccb60c8ee5ba337b9a
+local_dir: models/hf
