@@ -27,7 +27,7 @@ def main() -> None:
 
     from nimble.training.candidate_schema import validate_contract
 
-    validate_contract(contract, AutoTokenizer.from_pretrained(paths["adapter"]))
+    validate_contract(contract, AutoTokenizer.from_pretrained(paths["base"]))
     print("validate_contract: ok")
 
     adapter_file = Path(paths["adapter"]) / "adapter_model.safetensors"

@@ -1,0 +1,18 @@
+{
+  "context": "The payment service is down for all customers.",
+  "schema": {
+    "priority": {
+      "type": "enum",
+      "choices": ["HIGH", "LOW"],
+      "description": "Urgency based on current business impact.",
+      "choice_descriptions": {
+        "HIGH": "A critical business operation is currently blocked.",
+        "LOW": "An optional enhancement with no current business impact."
+      }
+    },
+    "requires_review": {
+      "type": "boolean",
+      "description": "Whether customers are unable to complete a purchase."
+    }
+  }
+}
