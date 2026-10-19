@@ -1,0 +1,3 @@
+[submodule "third_party/nimble"]
+	path = third_party/nimble
+	url = https://github.com/bespokelabsai/nimble.git

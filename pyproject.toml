@@ -1,0 +1,46 @@
+[project]
+name = "nimble-training"
+version = "0.1.0"
+description = "Fine-tuning Bespoke-Nimble-9B-v3 on trading setups from trading-bot"
+requires-python = "==3.12.*"
+dependencies = [
+    "torch==2.8.0",
+    "transformers==5.17.0",
+    "peft==0.21.0",
+    "accelerate==1.15.0",
+    "sentencepiece==0.2.2",
+    "pillow==12.3.0",
+    "huggingface-hub",
+    "flash-linear-attention==0.5.2",
+    "causal-conv1d",
+    "bitsandbytes==0.50.2",
+    "pyyaml",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["nimble_training"]
+
+[tool.uv]
+# causal-conv1d cannot be built here (no nvcc); use the upstream prebuilt wheel.
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+causal-conv1d = { url = "https://github.com/Dao-AILab/causal-conv1d/releases/download/v1.7.0/causal_conv1d-1.7.0+cu12torch2.8cxx11abiTRUE-cp312-cp312-linux_x86_64.whl" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "gpu: needs the RTX 3060 (run on 192.168.1.20)",
+    "models: needs downloaded model weights in models/hf",
+]
