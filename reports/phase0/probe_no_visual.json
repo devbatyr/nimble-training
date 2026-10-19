@@ -1,0 +1,135 @@
+{
+  "date": "2026-10-19T13:51:41+00:00",
+  "variant": "no_visual",
+  "versions": {
+    "torch": "2.8.0+cu128",
+    "bitsandbytes": "0.50.2"
+  },
+  "load": {
+    "seconds": 6.816443681716919,
+    "host_rss_mib": 1320.4296875,
+    "host_peak_rss_mib": 19230.90234375,
+    "cuda_allocated_gib": 8.00193738937378,
+    "cuda_reserved_gib": 8.021484375,
+    "nvidia_smi_process_mib": 8334,
+    "gpu_used_mib_before_load": 1,
+    "gpu_total_mib": 12288,
+    "linear4bit_modules": 248,
+    "loading_info": {}
+  },
+  "cases": [
+    {
+      "name": "readme",
+      "prompt_tokens": {
+        "priority": 233,
+        "requires_review": 234
+      },
+      "seconds_median": 0.5673896330008574,
+      "seconds_max": 0.5681894599983934,
+      "seconds_all": [
+        0.5681271399989782,
+        0.5681894599983934,
+        0.5673896330008574,
+        0.5656583579984726,
+        0.5654386390015134
+      ],
+      "warmup_seconds": 1.2595888229989214,
+      "peak_alloc_gib": 7.910595893859863,
+      "output": {
+        "priority": "HIGH",
+        "requires_review": true
+      },
+      "probabilities": {
+        "priority": {
+          "HIGH": 0.9998310804367065,
+          "LOW": 0.00016883149510249496
+        },
+        "requires_review": {
+          "false": 0.006980603095144033,
+          "true": 0.9930194020271301
+        }
+      },
+      "logits": {
+        "priority": {
+          "HIGH": 20.35862159729004,
+          "LOW": 11.672181129455566
+        },
+        "requires_review": {
+          "false": 13.859720230102539,
+          "true": 18.81733512878418
+        }
+      },
+      "deterministic_bitwise": true,
+      "max_prob_diff_across_repeats": 0.0
+    },
+    {
+      "name": "card_contract_tp_hit",
+      "prompt_tokens": {
+        "tp_hit": 739
+      },
+      "seconds_median": 0.6864375090008252,
+      "seconds_max": 0.6865241689993127,
+      "seconds_all": [
+        0.686433789000148,
+        0.6864307989999361,
+        0.6865241689993127,
+        0.6864411189999373,
+        0.6864375090008252
+      ],
+      "warmup_seconds": 0.6867478880012641,
+      "peak_alloc_gib": 7.948725700378418,
+      "output": {
+        "tp_hit": true
+      },
+      "probabilities": {
+        "tp_hit": {
+          "false": 0.06596387922763824,
+          "true": 0.9340360760688782
+        }
+      },
+      "logits": {
+        "tp_hit": {
+          "false": 13.44257926940918,
+          "true": 16.092987060546875
+        }
+      },
+      "deterministic_bitwise": true,
+      "max_prob_diff_across_repeats": 0.0
+    },
+    {
+      "name": "synthetic_2048",
+      "prompt_tokens": {
+        "tp_hit": 2274
+      },
+      "seconds_median": 1.9327916850015754,
+      "seconds_max": 1.9345648199996504,
+      "seconds_all": [
+        1.9327314049987763,
+        1.9329964150019805,
+        1.932477755999571,
+        1.9327916850015754,
+        1.9345648199996504
+      ],
+      "warmup_seconds": 1.932809295001789,
+      "peak_alloc_gib": 8.209940910339355,
+      "output": {
+        "tp_hit": true
+      },
+      "probabilities": {
+        "tp_hit": {
+          "false": 0.04898566007614136,
+          "true": 0.9510142803192139
+        }
+      },
+      "logits": {
+        "tp_hit": {
+          "false": 13.700963973999023,
+          "true": 16.66696548461914
+        }
+      },
+      "deterministic_bitwise": true,
+      "max_prob_diff_across_repeats": 0.0
+    }
+  ],
+  "after_cases_nvidia_smi_process_mib": 8690
+}
