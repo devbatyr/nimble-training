@@ -16,6 +16,8 @@ voyager → сервер: `ssh arendator@192.168.1.20` без пароля. На
 
 ## Окружение (на сервере)
 
+Рабочая ветка — `main` (ветка по умолчанию на GitHub пока `master`, она старая): новый клон — `git clone -b main git@github.com:devbatyr/nimble-training.git`.
+
 ```sh
 ssh arendator@192.168.1.20
 cd ~/workspace/repos/nimble-training && git pull --ff-only
