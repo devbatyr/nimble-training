@@ -34,7 +34,7 @@ uv run python scripts/phase0_probe.py --variant default     # 4-бит: VRAM, в
 uv run pytest                                               # полный набор (нужны GPU и модели)
 ```
 
-На voyager (без GPU и моделей): `PYTHONPATH=. uv run --no-project --with pytest pytest -m "not gpu and not models"`.
+На voyager (без GPU и моделей, лёгко, без `uv sync`): `PYTHONPATH=. uv run --no-project --with pytest --with fastapi --with httpx --with pyyaml --with "uvicorn[standard]" pytest -q -m "not gpu and not models"`.
 Маркеры: `gpu` — нужна карта, `models` — нужны скачанные веса.
 
 Долгие запуски — в фоне, лог в `runs/`: `ssh arendator@192.168.1.20 'cd ~/workspace/repos/nimble-training && (nohup uv run python scripts/X.py > runs/X.log 2>&1 < /dev/null &)'`.
@@ -46,4 +46,38 @@ scripts/gpu_exclusive.sh -- <команда>                   # проверк�
 scripts/gpu_exclusive.sh --stop-ollama -- <команда>     # остановить Ollama, выполнить, ВСЕГДА поднять обратно
 ```
 
-Ollama недоступна ≈ 3 с на остановку/подъём. Лог — `runs/gpu_exclusive.log`.
+Флаг `--stop-server` останавливает и затем гарантированно поднимает наш сервис `trading-nimble` (user-сервис, без sudo; ждёт `/health` = 200, ≈ 25 с на загрузку и прогрев).
+Можно вместе: `scripts/gpu_exclusive.sh --stop-ollama --stop-server -- <команда>` (порядок возврата: Ollama, потом наш сервер).
+Ollama недоступна ≈ 3–5 с, наш сервер ≈ 25 с. Лог — `runs/gpu_exclusive.log`.
+
+## Сервер модели `trading-nimble:v0` (Фаза 1)
+
+`POST http://192.168.1.20:8765/v1/systemone` по разделу 2 контракта 1.2; доступен с voyager (проверено с хоста). Модель — исходный Nimble-v3, 4 бита, без калибровки.
+Конфиг — `configs/server.yaml`, калибровка — `calibration/trading-nimble-v0.json`. Один процесс, запросы к GPU строго по очереди.
+
+```sh
+curl -s http://192.168.1.20:8765/v1/systemone -H 'Content-Type: application/json' -d '{
+  "model": "trading-nimble:v0",
+  "state": "<текст карточки card_v1>",
+  "questions": {"reach_1r": {"type": "noul", "instructions": "Дойдёт ли цена до +1R (один размер стопа в сторону прибыли) раньше, чем до stop-loss, в течение горизонта сигнала?"}}
+}'
+# {"model":"trading-nimble:v0","model_version":"v0-nimble3-8e927b9-calc904165e","answers":{"reach_1r":{"type":"noul","noul":0.87}},"usage":{"input_tokens":780}}
+curl -s http://192.168.1.20:8765/health                              # 200 только когда модель загружена и прогрета, иначе 503
+curl -s http://192.168.1.20:8765/v1/models/trading-nimble:v0/calibration
+```
+
+Ошибки: 404 — чужое имя модели; 400 — пустой `state`/`questions`, тип вопроса не `noul` (в v0 только `noul`), текст > 64 KiB; 413 — промпт длиннее `max_input_tokens` (4096), ничего не обрезается; 503 — модель ещё грузится.
+`model_version` = `<префикс>-nimble3-<7 hex ревизии адаптера>-cal<8 hex sha256 файла калибровки без самого поля model_version>`; при правке калибровки версия меняется, сервер не стартует с устаревшей:
+`python -m nimble_training.server.calibration calibration/trading-nimble-v0.json v0` пересчитывает поле.
+
+Сервис (на 192.168.1.20, user-сервис systemd, шаблон `deploy/trading-nimble.service`):
+
+```sh
+make install-service                       # копирует юнит, enable, restart (после make setup)
+systemctl --user status|restart|stop|start trading-nimble
+journalctl --user -u trading-nimble -f     # логи
+```
+
+После перезагрузки сервера сервис стартует сам только при включённом linger: `sudo loginctl enable-linger arendator` (команда владельца; сейчас `Linger=no`).
+Сервис держит ≈ 9.6 GB VRAM постоянно (свободно ≈ 2.6 GB из 12) — модели Ollama размером 8–9 GB (qwen3:14b, gemma4:12b и др.) рядом с ним на GPU не поместятся.
+Результаты замеров — `docs/phase1-latency.md`, упаковка в Ollama — `docs/phase1-ollama-packaging.md`.
