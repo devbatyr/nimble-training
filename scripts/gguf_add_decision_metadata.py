@@ -5,7 +5,7 @@ Run in the converter venv (models/tools/venv-convert), which has llama.cpp's ggu
 
 Copied verbatim from the official blob (read-only): the three `decision` keys (qwen35.decision.type,
 tokenizer.chat_template.systemone, tokenizer.chat_templates), general.license and general.base_model.*.
-Overridden to the official values: qwen35.block_count 32 (current llama.cpp writes 33 = +1 MTP layer that the merged checkpoint
+Overridden to the official values: qwen35.block_count 32 (and qwen35.attention.recurrent_layers cut to 32 flags) (current llama.cpp writes 33 = +1 MTP layer that the merged checkpoint
 does not contain), qwen35.context_length 32768. Removed: qwen35.nextn_predict_layers, tokenizer.ggml.normalizer.nfc (not in the
 official file). Tensors and every other key come from <converted.gguf>.
 """
@@ -33,6 +33,10 @@ def main(converted, official, output):
     for key, value in OVERRIDES.items():
         new_metadata[key] = MetadataDetails(gguf.GGUFValueType.UINT32, value)
     reader = gguf.GGUFReader(converted, "r")
+    # the converter's per-layer flag array also has the extra MTP layer: cut it to the 32 real layers
+    layers = [bool(v) for v in reader.fields["qwen35.attention.recurrent_layers"].contents()][:OVERRIDES["qwen35.block_count"]]
+    new_metadata["qwen35.attention.recurrent_layers"] = MetadataDetails(
+        gguf.GGUFValueType.ARRAY, layers, sub_type=gguf.GGUFValueType.BOOL)
     arch = reader.fields[gguf.Keys.General.ARCHITECTURE].contents()
     writer = gguf.GGUFWriter(output, arch=arch, endianess=reader.endianess)
     alignment = reader.fields.get(gguf.Keys.General.ALIGNMENT)
