@@ -15,10 +15,15 @@ dependencies = [
     "causal-conv1d",
     "bitsandbytes==0.50.2",
     "pyyaml",
+    "fastapi>=0.154.0",
+    "uvicorn[standard]>=0.54.0",
 ]
 
 [dependency-groups]
-dev = ["pytest"]
+dev = [
+    "httpx>=0.28.1",
+    "pytest",
+]
 
 [build-system]
 requires = ["setuptools>=68"]

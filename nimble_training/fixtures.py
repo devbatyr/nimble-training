@@ -13,6 +13,15 @@ SIZES = (2048, 4096, 7500)
 TP_HIT_QUESTION = "Дойдёт ли цена до take-profit раньше, чем до stop-loss, в течение горизонта сигнала?"
 
 
+# Question the bot asks (contract 1.2, section 1; contract type `noul` = Nimble `boolean`).
+REACH_1R_INSTRUCTIONS = ("Дойдёт ли цена до +1R (один размер стопа в сторону прибыли) раньше, чем до stop-loss, "
+                         "в течение горизонта сигнала?")
+
+
+def reach_1r_schema() -> dict:
+    return {"reach_1r": {"type": "boolean", "description": REACH_1R_INSTRUCTIONS}}
+
+
 def card_example() -> str:
     return (FIXTURES / "card_v1_example.txt").read_text()
 

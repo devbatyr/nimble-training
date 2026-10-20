@@ -16,6 +16,7 @@ from nimble.scoring.cuda_scorer import candidate_projection
 from nimble.scoring.parallel_schema import choice_key
 from nimble.scoring.serving_schema import codes_for
 from nimble_training.contract import validate_contract
+from nimble_training.errors import PromptTooLong
 
 # DeltaNet (Gated DeltaNet) projections live under `linear_attn`; kept out of 4-bit by the `skip_linear_attn` workaround.
 LINEAR_ATTN_SKIP = ["linear_attn"]
@@ -68,7 +69,10 @@ class QuantizedCandidateScorer:
 
     @torch.inference_mode()
     def score(self, context, schema):
-        prepared = self.prepare_prompts(self.tokenizer, context, schema, self.max_input_tokens)
+        try:
+            prepared = self.prepare_prompts(self.tokenizer, context, schema, self.max_input_tokens)
+        except ValueError as error:
+            raise PromptTooLong.from_nimble(error) or error
         torch.cuda.synchronize()
         torch.cuda.reset_peak_memory_stats()
         started = time.perf_counter()
