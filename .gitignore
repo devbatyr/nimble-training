@@ -28,3 +28,5 @@ build/
 !models/.gitkeep
 !runs/.gitkeep
 !docs/data/
+!nimble_training/data/
+!tests/fixtures/*.jsonl
