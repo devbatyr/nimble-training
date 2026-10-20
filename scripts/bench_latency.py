@@ -29,6 +29,10 @@ def ask(url, model, context, keep_alive=None):
     return time.perf_counter() - started, data["answers"]["reach_1r"]["noul"], data.get("usage", {}).get("input_tokens")
 
 
+def loadavg():
+    return [float(x) for x in Path("/proc/loadavg").read_text().split()[:3]]
+
+
 def stats(values):
     v = sorted(values)
     q = lambda p: v[min(len(v) - 1, int(round(p * (len(v) - 1))))]
@@ -57,6 +61,7 @@ def main():
     if args.warm_ollama:
         ask(args.url, args.model, "warm up", keep_alive=None)
 
+    load_before = loadavg()
     result = {"label": args.label, "url": args.url, "model": args.model,
               "date": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
     real = [ask(args.url, args.model, r["context"]) for r in seq]
@@ -75,11 +80,13 @@ def main():
         time.sleep(0.2)
     result["burst"] = {"batch_size": args.batch_size, "batches": batches, "max_per_batch": [b[-1] for b in batches],
                        **stats([b[-1] for b in batches]), "all": stats([t for b in batches for t in b])}
+    result["client_loadavg"] = {"host": __import__("socket").gethostname(), "before": load_before, "after": loadavg()}
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(result, indent=1))
     for key in ("R", "S"):
         s = result[key]
         print(f"{args.label} {key}: n={s['n']} p50={s['p50']:.3f} p95={s['p95']:.3f} p99={s['p99']:.3f} max={s['max']:.3f}")
+    print(f"{args.label} client loadavg (1/5/15 min) before {load_before} after {result['client_loadavg']['after']}")
     print(f"{args.label} first20: p50={result['R']['first20']['p50']:.3f} max={result['R']['first20']['max']:.3f}; "
           f"burst x{args.batch_size}: p50(max)={result['burst']['p50']:.3f} p95={result['burst']['p95']:.3f} max={result['burst']['max']:.3f}")
 
