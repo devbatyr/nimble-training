@@ -27,3 +27,4 @@ build/
 !data/incoming/.gitkeep
 !models/.gitkeep
 !runs/.gitkeep
+!docs/data/

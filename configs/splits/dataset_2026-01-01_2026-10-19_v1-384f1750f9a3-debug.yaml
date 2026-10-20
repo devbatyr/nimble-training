@@ -1,0 +1,19 @@
+# Split config: boundaries are UTC-midnight dates. train: ts < train_end; valid: train_end <= ts < valid_end; test: ts >= valid_end.
+dataset_id: dataset_2026-01-01_2026-10-19_v1-384f1750f9a3
+sha256: 384f1750f9a32ad5b83a291c5f7506642b26ba8ea70bd660433c652a60d0e268
+debug: true
+train_end: '2026-07-24'
+valid_end: '2026-09-05'
+purge: true
+dedup_window_minutes: 60
+null_policy: exclude
+null_weight: 0.5
+max_prompt_tokens: 2048
+seed: null
+proposed_from:
+  period:
+  - '2026-01-01T04:00:00Z'
+  - '2026-10-19T12:45:00Z'
+  train_frac: 0.7
+  valid_frac: 0.15
+  rule: share of time span, floored to UTC midnight

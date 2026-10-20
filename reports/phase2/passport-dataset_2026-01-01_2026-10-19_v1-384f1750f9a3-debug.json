@@ -1,0 +1,419 @@
+{
+ "debug": true,
+ "dataset_id": "dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug",
+ "dataset": {
+  "file": "dataset_2026-01-01_2026-10-19_v1.jsonl",
+  "sha256": "384f1750f9a32ad5b83a291c5f7506642b26ba8ea70bd660433c652a60d0e268",
+  "manifest": "dataset_2026-01-01_2026-10-19_v1.jsonl.manifest.json",
+  "manifest_sha256": "384f1750f9a32ad5b83a291c5f7506642b26ba8ea70bd660433c652a60d0e268",
+  "sha256_matches_manifest": true,
+  "manifest_rows": 37617,
+  "manifest_contract": "1.x",
+  "format": "1.0"
+ },
+ "period": {
+  "signal_ts_min": "2026-01-01T04:00:00Z",
+  "signal_ts_max": "2026-10-19T12:45:00Z"
+ },
+ "rows": {
+  "in_file": 37617,
+  "valid": 37613,
+  "excluded_by_validation": 4,
+  "by_source": {
+   "replay": 37572,
+   "live": 41
+  }
+ },
+ "labels": {
+  "reach_1r": {
+   "true": {
+    "n": 17953,
+    "share": 0.4773
+   },
+   "false": {
+    "n": 16978,
+    "share": 0.4514
+   },
+   "null": {
+    "n": 2682,
+    "share": 0.0713
+   }
+  },
+  "reach_1r_by_source": {
+   "replay": {
+    "false": 16958,
+    "true": 17934,
+    "null": 2680
+   },
+   "live": {
+    "false": 20,
+    "true": 19,
+    "null": 2
+   }
+  },
+  "reach_1r_origin": "derived (mfe_r >= 1 / sl_hit / null) - file has no reach_1r",
+  "outcome": {
+   "sl_hit": {
+    "n": 30392,
+    "share": 0.808
+   },
+   "neutral": {
+    "n": 3658,
+    "share": 0.0973
+   },
+   "tp_hit": {
+    "n": 3563,
+    "share": 0.0947
+   }
+  }
+ },
+ "economics": {
+  "field": "gross_no_fees",
+  "mean": -0.05398,
+  "mean_fees_r": null,
+  "note": "gross_no_fees: r_multiple WITHOUT fees (format 1.0 has no fees_r/net_r)"
+ },
+ "symbols": {
+  "count": 177,
+  "top10": {
+   "ETHUSDT": {
+    "n": 927,
+    "share": 0.0246
+   },
+   "BNBUSDT": {
+    "n": 908,
+    "share": 0.0241
+   },
+   "XRPUSDT": {
+    "n": 896,
+    "share": 0.0238
+   },
+   "BTCUSDT": {
+    "n": 879,
+    "share": 0.0234
+   },
+   "SOLUSDT": {
+    "n": 868,
+    "share": 0.0231
+   },
+   "DOGEUSDT": {
+    "n": 860,
+    "share": 0.0229
+   },
+   "LINKUSDT": {
+    "n": 859,
+    "share": 0.0228
+   },
+   "ADAUSDT": {
+    "n": 792,
+    "share": 0.0211
+   },
+   "SUIUSDT": {
+    "n": 786,
+    "share": 0.0209
+   },
+   "1000PEPEUSDT": {
+    "n": 775,
+    "share": 0.0206
+   }
+  },
+  "rows_per_symbol": {
+   "min": 1,
+   "p50": 82,
+   "max": 927
+  }
+ },
+ "direction": {
+  "short": {
+   "n": 20928,
+   "share": 0.5564
+  },
+  "long": {
+   "n": 16685,
+   "share": 0.4436
+  }
+ },
+ "horizon_hours": {
+  "4.0": {
+   "n": 37613,
+   "share": 1.0
+  }
+ },
+ "hours_utc": {
+  "04": 4954,
+  "05": 3029,
+  "06": 2910,
+  "07": 2899,
+  "08": 5504,
+  "09": 4389,
+  "10": 3836,
+  "11": 3945,
+  "12": 4914,
+  "13": 1233
+ },
+ "groups": {
+  "count": 13461,
+  "rows_per_group": {
+   "min": 1,
+   "max": 12,
+   "p50": 3,
+   "p95": 6
+  }
+ },
+ "prompt_tokens": {
+  "min": 631,
+  "max": 716,
+  "p50": 656,
+  "p95": 671,
+  "limit": 2048,
+  "rows_over_limit": 0,
+  "what": "full prompt: card + question reach_1r + schema/system text, Qwen3.5 tokenizer, same code as training examples"
+ },
+ "news_present": {
+  "share": 0.0001
+ },
+ "validation": {
+  "path_name": "dataset_2026-01-01_2026-10-19_v1.jsonl",
+  "debug": true,
+  "format": "1.0",
+  "rows_total": 37617,
+  "rows_valid": 37613,
+  "rows_with_errors": 4,
+  "error_rate": 0.00010633490177313449,
+  "errors": {
+   "reach_null_outcome": {
+    "count": 4,
+    "ids": [
+     "replay:replay-2026-01-01-2026-10-18-full:21563",
+     "replay:replay-2026-01-01-2026-10-18-full:21666",
+     "replay:replay-2026-01-01-2026-10-18-full:22932",
+     "replay:replay-2026-01-01-2026-10-18-full:23321"
+    ],
+    "meaning": "reach_1r=null but outcome != neutral"
+   }
+  },
+  "derived_fields": {
+   "group_id": 37613,
+   "reach_1r": 37613,
+   "econ_r=r_multiple (gross_no_fees)": 37613
+  },
+  "net_r_tolerance": 1e-06,
+  "net_r_max_abs_deviation": null
+ },
+ "observations": {
+  "dates_and_times_in_card_text": {
+   "line_templates": [
+    {
+     "template": "Session: ACTIVE, ####-##-## ##:## Asia/Almaty (Saturday).",
+     "rows": 5860
+    },
+    {
+     "template": "Session: ACTIVE, ####-##-## ##:## Asia/Almaty (Friday).",
+     "rows": 5613
+    },
+    {
+     "template": "Session: ACTIVE, ####-##-## ##:## Asia/Almaty (Wednesday).",
+     "rows": 5598
+    },
+    {
+     "template": "Session: ACTIVE, ####-##-## ##:## Asia/Almaty (Thursday).",
+     "rows": 5566
+    },
+    {
+     "template": "Session: ACTIVE, ####-##-## ##:## Asia/Almaty (Sunday).",
+     "rows": 5483
+    },
+    {
+     "template": "Session: ACTIVE, ####-##-## ##:## Asia/Almaty (Tuesday).",
+     "rows": 5061
+    },
+    {
+     "template": "Session: ACTIVE, ####-##-## ##:## Asia/Almaty (Monday).",
+     "rows": 4432
+    },
+    {
+     "template": "[####-##-## ##:## UTC] <news text>",
+     "rows": 5
+    }
+   ],
+   "distinct_dates_in_text": 292,
+   "distinct_dates_in_session_line": 292,
+   "note": "A card carries the calendar date/time of the signal (Session line, plus dated news lines in live rows); a model can memorise replay days from them. Observation only: card_v1 is not changed."
+  },
+  "outcome_like_strings_in_context": {
+   "patterns": {
+    "tp_hit|sl_hit": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "outcome": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "r_multiple|net_r|fees_r": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "mfe|mae": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "hit": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "filled": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "closed": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "profit": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "loss": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "realized": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "stopped": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    }
+   },
+   "rows_with_any": 0
+  },
+  "repeats_prices_ignored": {
+   "within_1h": {
+    "symbol_direction": {
+     "rows_with_earlier_signal": 7770,
+     "share": 0.2066
+    },
+    "symbol": {
+     "rows_with_earlier_signal": 8154,
+     "share": 0.2168
+    }
+   },
+   "within_4h": {
+    "symbol_direction": {
+     "rows_with_earlier_signal": 19088,
+     "share": 0.5075
+    },
+    "symbol": {
+     "rows_with_earlier_signal": 20732,
+     "share": 0.5512
+    }
+   },
+   "note": "share of rows having an earlier row of the same key within the window; trading-bot quotes 55 % within 4 h"
+  }
+ },
+ "splits": {
+  "config": "configs/splits/dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug.yaml",
+  "train_end": "2026-07-24",
+  "valid_end": "2026-09-05",
+  "purge": true,
+  "dedup_window_minutes": 60,
+  "null_policy": "exclude",
+  "class_weights": {
+   "true": 0.9661472751720319,
+   "false": 1.0363111902943922,
+   "n_true": 12643.0,
+   "n_false": 11787.0
+  },
+  "splits": {
+   "train": {
+    "first_ts": "2026-01-01T04:00:00Z",
+    "last_ts": "2026-07-23T13:00:00Z",
+    "rows_in_window": 26417,
+    "purged": 0,
+    "dedup_dropped": 22,
+    "dedup_dropped_without_prices": 4790,
+    "rows_kept": 26395,
+    "groups": 9422,
+    "reach_1r": {
+     "true": 12643,
+     "false": 11787,
+     "null": 1965
+    },
+    "by_source": {
+     "replay": 26395
+    },
+    "examples": {
+     "rows": 26395,
+     "examples": 24430,
+     "skipped_null": 1965,
+     "rejected_too_long": 0,
+     "longest_rejected": null
+    }
+   },
+   "valid": {
+    "first_ts": "2026-07-24T04:00:00Z",
+    "last_ts": "2026-09-04T13:00:00Z",
+    "rows_in_window": 5366,
+    "purged": 0,
+    "dedup_dropped": 2,
+    "dedup_dropped_without_prices": 930,
+    "rows_kept": 5364,
+    "groups": 1963,
+    "reach_1r": {
+     "true": 2433,
+     "false": 2576,
+     "null": 355
+    },
+    "by_source": {
+     "replay": 5364
+    },
+    "examples": {
+     "rows": 5364,
+     "examples": 5009,
+     "skipped_null": 355,
+     "rejected_too_long": 0,
+     "longest_rejected": null
+    }
+   },
+   "test": {
+    "first_ts": "2026-09-05T04:00:00Z",
+    "last_ts": "2026-10-19T12:45:00Z",
+    "rows_in_window": 5830,
+    "purged": 0,
+    "dedup_dropped": 3,
+    "dedup_dropped_without_prices": 1066,
+    "rows_kept": 5827,
+    "groups": 2076,
+    "reach_1r": {
+     "true": 2866,
+     "false": 2600,
+     "null": 361
+    },
+    "by_source": {
+     "replay": 5787,
+     "live": 40
+    },
+    "examples": {
+     "rows": 5827,
+     "examples": 5466,
+     "skipped_null": 361,
+     "rejected_too_long": 0,
+     "longest_rejected": null
+    }
+   }
+  }
+ }
+}
