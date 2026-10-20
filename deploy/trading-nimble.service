@@ -1,0 +1,14 @@
+[Unit]
+Description=trading-nimble inference server (POST /v1/systemone, port 8765)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/workspace/repos/nimble-training
+ExecStart=%h/workspace/repos/nimble-training/.venv/bin/python -m nimble_training.server
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

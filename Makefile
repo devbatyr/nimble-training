@@ -1,4 +1,4 @@
-.PHONY: setup test
+.PHONY: setup test install-service
 
 setup:
 	git submodule update --init
@@ -7,3 +7,6 @@ setup:
 
 test:
 	uv run pytest -m "not gpu and not models"
+
+install-service:
+	scripts/install_service.sh
