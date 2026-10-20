@@ -61,7 +61,7 @@ curl -s http://192.168.1.20:8765/v1/systemone -H 'Content-Type: application/json
   "state": "<текст карточки card_v1>",
   "questions": {"reach_1r": {"type": "noul", "instructions": "Дойдёт ли цена до +1R (один размер стопа в сторону прибыли) раньше, чем до stop-loss, в течение горизонта сигнала?"}}
 }'
-# {"model":"trading-nimble:v0","model_version":"v0-nimble3-8e927b9-calc904165e","answers":{"reach_1r":{"type":"noul","noul":0.87}},"usage":{"input_tokens":780}}
+# {"model":"trading-nimble:v0","model_version":"v0-nimble3-8e927b9-calc904165e","answers":{"reach_1r":{"type":"noul","noul":0.834}},"usage":{"input_tokens":754}}
 curl -s http://192.168.1.20:8765/health                              # 200 только когда модель загружена и прогрета, иначе 503
 curl -s http://192.168.1.20:8765/v1/models/trading-nimble:v0/calibration
 ```
