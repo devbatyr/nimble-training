@@ -13,6 +13,7 @@ from starlette.concurrency import run_in_threadpool
 
 from nimble_training import REPO_ROOT
 from nimble_training.errors import PromptTooLong
+from nimble_training.noul import questions_to_schema
 from nimble_training.server import calibration as calibration_mod
 
 log = logging.getLogger("trading_nimble")
@@ -28,24 +29,7 @@ def error(status: int, message: str) -> JSONResponse:
     return JSONResponse({"error": message}, status_code=status)
 
 
-def parse_questions(questions):
-    """Contract noul questions -> Nimble schema. Returns (schema, None) or (None, error message)."""
-    if not isinstance(questions, dict) or not questions:
-        return None, "questions must be a non-empty object"
-    schema = {}
-    for name, question in questions.items():
-        if not isinstance(name, str) or not name.strip():
-            return None, "question names must be non-empty strings"
-        if not isinstance(question, dict):
-            return None, f"{name}: question must be an object"
-        qtype = question.get("type")
-        if qtype != "noul":
-            return None, f"{name}: question type {qtype!r} is unsupported in v0 (only 'noul')"
-        instructions = question.get("instructions")
-        if not isinstance(instructions, str) or not instructions.strip():
-            return None, f"{name}: instructions must be a non-empty string"
-        schema[name] = {"type": "boolean", "description": instructions}
-    return schema, None
+parse_questions = questions_to_schema  # shared with the training-data pipeline (nimble_training/noul.py)
 
 
 def create_app(config: dict, scorer=None, scorer_factory=None, warmup=None) -> FastAPI:

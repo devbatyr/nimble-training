@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 from nimble_training import REPO_ROOT
+from nimble_training.noul import REACH_1R_INSTRUCTIONS  # canonical text lives in nimble_training/noul.py
 
 FIXTURES = REPO_ROOT / "tests" / "fixtures"
 SYNTHETIC_HEADER = "[SYNTHETIC PERFORMANCE FIXTURE - NOT A REAL CARD - DO NOT USE FOR QUALITY METRICS]\n"
@@ -11,11 +12,6 @@ SIZES = (2048, 4096, 7500)
 
 # Question for the contract's `tp_hit` (contract section 1; Nimble type `boolean`, contract type `noul`).
 TP_HIT_QUESTION = "Дойдёт ли цена до take-profit раньше, чем до stop-loss, в течение горизонта сигнала?"
-
-
-# Question the bot asks (contract 1.2, section 1; contract type `noul` = Nimble `boolean`).
-REACH_1R_INSTRUCTIONS = ("Дойдёт ли цена до +1R (один размер стопа в сторону прибыли) раньше, чем до stop-loss, "
-                         "в течение горизонта сигнала?")
 
 
 def reach_1r_schema() -> dict:
