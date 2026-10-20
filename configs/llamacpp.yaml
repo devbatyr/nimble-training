@@ -1,0 +1,5 @@
+# llama.cpp pin used only for convert_hf_to_gguf.py (Phase 1 Ollama-packaging experiment). Not part of the main uv lock.
+repo: https://github.com/ggml-org/llama.cpp
+commit: ead9f3205848f81ca079b4e760b76a01a6359f4b   # master on 2026-10-20 17:36 UTC; tarball at codeload.github.com/ggml-org/llama.cpp/tar.gz/<commit>
+local_dir: models/tools/llama.cpp
+venv: models/tools/venv-convert
