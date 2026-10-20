@@ -81,3 +81,17 @@ journalctl --user -u trading-nimble -f     # логи
 После перезагрузки сервера сервис стартует сам только при включённом linger: `sudo loginctl enable-linger arendator` (команда владельца; сейчас `Linger=no`).
 Сервис держит ≈ 9.6 GB VRAM постоянно (свободно ≈ 2.6 GB из 12) — модели Ollama размером 8–9 GB (qwen3:14b, gemma4:12b и др.) рядом с ним на GPU не поместятся.
 Результаты замеров — `docs/phase1-latency.md`, упаковка в Ollama — `docs/phase1-ollama-packaging.md`.
+
+## Данные (Фаза 2)
+
+Пайплайн `файл → валидация → паспорт → сплиты по времени (без разрыва `group_id`) → дедуп → обучающие примеры` работает на voyager без GPU и без весов (только токенизатор):
+
+```sh
+make tokenizer                                                       # один раз: файлы токенизатора Qwen3.5 в models/tokenizer/
+make data DATASET=data/incoming/<file>.jsonl                          # обучающий файл формата 1.2
+make data DATASET=data/incoming/dataset_2026-01-01_2026-10-19_v1.jsonl DEBUG=1   # отладочный файл формата 1.0
+make data-test                                                        # тесты пайплайна
+```
+
+Файл формата 1.0 принимается только с `DEBUG=1` (`--debug`): недостающие `group_id`/`reach_1r` выводятся, все выходы и паспорт помечены `debug` и суффиксом `-debug`, выводов о качестве по ним делать нельзя.
+Выходы: `data/processed/<dataset_id>[-debug]/{train,valid,test}.jsonl` и `examples-*.jsonl` (не в git); паспорт — `docs/data/passport-*.md` и `reports/phase2/`; конфиг сплита — `configs/splits/`. Правила — `docs/data/README.md`.
