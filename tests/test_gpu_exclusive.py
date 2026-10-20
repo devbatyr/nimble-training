@@ -24,6 +24,15 @@ case "$3" in
   start) echo 9000 > "$FAKE_DIR/used_mib" ;;
 esac
 """
+FAKE_SYSTEMCTL = """#!/usr/bin/env bash
+# systemctl --user <action> <unit>
+[ "$1" = "--user" ] || exit 9
+echo "server-$2" >> "$FAKE_DIR/calls.log"
+case "$2" in
+  stop) echo 1 > "$FAKE_DIR/used_mib" ;;
+  start) echo 7000 > "$FAKE_DIR/used_mib" ;;
+esac
+"""
 FAKE_CURL = "#!/usr/bin/env bash\necho '{\"version\":\"fake\"}'\n"
 
 
@@ -31,7 +40,7 @@ FAKE_CURL = "#!/usr/bin/env bash\necho '{\"version\":\"fake\"}'\n"
 def env(tmp_path):
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
-    for name, body in (("nvidia-smi", FAKE_NVIDIA_SMI), ("sudo", FAKE_SUDO), ("curl", FAKE_CURL)):
+    for name, body in (("nvidia-smi", FAKE_NVIDIA_SMI), ("sudo", FAKE_SUDO), ("curl", FAKE_CURL), ("systemctl", FAKE_SYSTEMCTL)):
         (bin_dir / name).write_text(body)
         (bin_dir / name).chmod(0o755)
     (tmp_path / "used_mib").write_text("9000")
@@ -91,3 +100,51 @@ def test_signal_during_command_restarts_ollama(env, sig):
     proc.wait(timeout=15)
     assert proc.returncode == 128 + sig
     assert calls(tmp_path) == ["stop", "cmd", "start"]
+
+
+def run_cmd(tmp_path):
+    return ["bash", "-c", f"echo cmd >> {tmp_path}/calls.log"]
+
+
+def test_stop_server_order(env):
+    tmp_path, environ = env
+    proc = subprocess.run([SCRIPT, "--stop-server", "--", *run_cmd(tmp_path)], env=environ, capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
+    assert calls(tmp_path) == ["server-stop", "cmd", "server-start"]
+    assert "is back (health 200)" in (tmp_path / "gpu_exclusive.log").read_text()
+
+
+def test_stop_both_restores_ollama_then_server(env):
+    tmp_path, environ = env
+    proc = subprocess.run([SCRIPT, "--stop-ollama", "--stop-server", "--", *run_cmd(tmp_path)], env=environ,
+                          capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
+    assert calls(tmp_path) == ["server-stop", "stop", "cmd", "start", "server-start"]
+
+
+def test_stop_server_failing_command_still_restarts(env):
+    tmp_path, environ = env
+    proc = subprocess.run([SCRIPT, "--stop-ollama", "--stop-server", "--", "bash", "-c", f"echo cmd >> {tmp_path}/calls.log; exit 9"],
+                          env=environ, capture_output=True, text=True)
+    assert proc.returncode == 9
+    assert calls(tmp_path) == ["server-stop", "stop", "cmd", "start", "server-start"]
+
+
+@pytest.mark.parametrize("sig", [signal.SIGTERM, signal.SIGINT])
+def test_stop_server_signal_restarts_both(env, sig):
+    tmp_path, environ = env
+    proc = subprocess.Popen([SCRIPT, "--stop-ollama", "--stop-server", "--", "bash", "-c", f"echo cmd >> {tmp_path}/calls.log; sleep 30"],
+                            env=environ, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+    deadline = time.time() + 10
+    while "cmd" not in calls(tmp_path) and time.time() < deadline:
+        time.sleep(0.05)
+    proc.send_signal(sig)
+    proc.wait(timeout=15)
+    assert proc.returncode == 128 + sig
+    assert calls(tmp_path) == ["server-stop", "stop", "cmd", "start", "server-start"]
+
+
+def test_server_only_flag_does_not_touch_ollama(env):
+    tmp_path, environ = env
+    subprocess.run([SCRIPT, "--stop-server", "--", *run_cmd(tmp_path)], env=environ, capture_output=True, text=True)
+    assert "stop" not in calls(tmp_path) and "start" not in calls(tmp_path)
