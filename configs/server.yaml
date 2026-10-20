@@ -8,4 +8,4 @@ adapter_path: null
 max_input_tokens: 4096   # contract: cards <= 2000 tokens; longer prompts are rejected (413), never truncated
 max_text_bytes: 65536    # state + instructions, like Ollama systemone
 calibration_path: calibration/trading-nimble-v0.json
-warmup_lengths: [300, 450, 600, 800, 1200, 2000]   # card token lengths run before /health turns 200
+warmup_lengths: [300, 450, 590, 800, 1200, 2000]   # card token lengths run before /health turns 200 (real cards ~450)
