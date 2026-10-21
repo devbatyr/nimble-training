@@ -95,3 +95,14 @@ make data-test                                                        # тест
 
 Файл формата 1.0 принимается только с `DEBUG=1` (`--debug`): недостающие `group_id`/`reach_1r` выводятся, все выходы и паспорт помечены `debug` и суффиксом `-debug`, выводов о качестве по ним делать нельзя.
 Выходы: `data/processed/<dataset_id>[-debug]/{train,valid,test}.jsonl` и `examples-*.jsonl` (не в git); паспорт — `docs/data/passport-*.md` и `reports/phase2/`; конфиг сплита — `configs/splits/`. Правила — `docs/data/README.md`.
+
+## Бейзлайны и метрики (Фаза 3)
+
+```sh
+scripts/baseline_a.sh push && scripts/baseline_a.sh start   # бейзлайн A: скоринг valid/test через сервер, НА GPU-сервере (≈2 ч; status — прогресс)
+scripts/baseline_a.sh fetch                                  # забрать предсказания на voyager (перепроверка 50 id, sha256)
+make baselines DATASET=data/incoming/<file>.jsonl [DEBUG=1]  # B + отчёт A и B: docs/baselines/baselines-<dataset_id>[-debug].md
+make metrics-test                                            # тесты метрик и бейзлайнов
+```
+
+Что считается, правила порогов, «верхних 20 %», бутстрепа и `null` — `docs/baselines/README.md`. Отчёт по отладочному файлу помечен DEBUG, выводов о качестве по нему нет.
