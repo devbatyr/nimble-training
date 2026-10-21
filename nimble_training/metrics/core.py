@@ -1,0 +1,177 @@
+"""Metrics for a set of rows of ONE split: classification, reliability, economics at thresholds, group bootstrap.
+
+Rows are dicts: p (P(reach_1r = true)), reach (True/False/None), econ (net_r, or r_multiple in debug), group (group_id),
+ts (ISO signal_ts), id, source. Everything is a function of the rows and (B, seed): deterministic.
+
+Rules (documented in docs/baselines/README.md):
+* classification uses rows with reach != null only; economics uses ALL rows (the bot would trade the null ones too);
+* a signal passes threshold t when p >= t; "all signals" is t = 0;
+* top 20 %: rows ranked by (p desc, signal_ts asc, id asc); a row is included while the weight of the rows ranked before it is < 20 % of
+  the total weight, which for unit weights is exactly the first ceil(0.2 n) rows (ties on the boundary are cut by the rank rule);
+* confidence intervals: bootstrap over group_id (resample groups with replacement, B = 1000, fixed seed), percentile 2.5 / 97.5.
+  A resample is a vector of integer row weights (the number of times the row's group was drawn), so every statistic is weighted.
+"""
+import math
+
+import numpy as np
+
+THRESHOLDS = (0.50, 0.55, 0.60, 0.65, 0.70)
+TOP_FRAC = 0.20
+EPS = 1e-15
+BINS = 10
+
+
+def _nan_if_zero(num, den):
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(den > 0, num / den, np.nan)
+
+
+class Prepared:
+    """Arrays and orderings that do not depend on the bootstrap weights."""
+
+    def __init__(self, rows):
+        order = sorted(range(len(rows)), key=lambda i: rows[i]["id"])  # stable base order: by id
+        self.rows = [rows[i] for i in order]
+        r = self.rows
+        self.n = len(r)
+        self.p = np.array([x["p"] for x in r], dtype=float)
+        self.econ = np.array([x["econ"] for x in r], dtype=float)
+        self.is_null = np.array([x["reach"] is None for x in r])
+        self.y = np.array([1.0 if x["reach"] else 0.0 for x in r])
+        gids = sorted({x["group"] for x in r})
+        index = {g: i for i, g in enumerate(gids)}
+        self.group = np.array([index[x["group"]] for x in r])
+        self.n_groups = len(gids)
+        self.cls = np.where(~self.is_null)[0]
+        # ranking for top-20 %: p desc, ts asc, id asc
+        self.rank = np.array(sorted(range(self.n), key=lambda i: (-self.p[i], r[i]["ts"], r[i]["id"])), dtype=int)
+        # AUC helpers over classification rows sorted by p ascending; tie groups share a start index
+        c = self.cls
+        self.auc_order = c[np.argsort(self.p[c], kind="stable")]
+        sp = self.p[self.auc_order]
+        self.auc_starts = np.concatenate([[0], np.where(np.diff(sp) != 0)[0] + 1]) if len(sp) else np.array([], dtype=int)
+
+    # ----- weighted statistics; W has shape (K, n): K resamples (or 1 for the point estimate) -----
+    def stats(self, W):
+        c = self.cls
+        out = {}
+        Wc, p, y = W[:, c], self.p[c], self.y[c]
+        tot = Wc.sum(1)
+        pc = np.clip(p, EPS, 1 - EPS)
+        out["accuracy_at_0.5"] = _nan_if_zero((Wc * ((p >= 0.5) == (y == 1))).sum(1), tot)
+        out["log_loss"] = _nan_if_zero((Wc * -(y * np.log(pc) + (1 - y) * np.log(1 - pc))).sum(1), tot)
+        out["brier"] = _nan_if_zero((Wc * (p - y) ** 2).sum(1), tot)
+        out["base_rate"] = _nan_if_zero((Wc * y).sum(1), tot)
+        out["mean_p"] = _nan_if_zero((Wc * p).sum(1), tot)
+        out["auc"] = self._auc(W)
+        # economics over ALL rows
+        for t in (0.0,) + THRESHOLDS:
+            m = (self.p >= t).astype(float)
+            out[f"pass@{t:.2f}"] = (W * m).sum(1)
+            out[f"mean_r@{t:.2f}"] = _nan_if_zero((W * m * self.econ).sum(1), (W * m).sum(1))
+        Wr = W[:, self.rank]
+        before = np.cumsum(Wr, 1) - Wr
+        inc = (before < TOP_FRAC * W.sum(1, keepdims=True)) & (Wr > 0)
+        out["pass@top20"] = (Wr * inc).sum(1)
+        out["mean_r@top20"] = _nan_if_zero((Wr * inc * self.econ[self.rank]).sum(1), (Wr * inc).sum(1))
+        # null rows
+        nm = self.is_null.astype(float)
+        out["null_n"] = (W * nm).sum(1)
+        out["null_mean_r"] = _nan_if_zero((W * nm * self.econ).sum(1), (W * nm).sum(1))
+        return out
+
+    def _auc(self, W):
+        if len(self.auc_order) == 0:
+            return np.full(W.shape[0], np.nan)
+        w = W[:, self.auc_order]
+        pos = w * self.y[self.auc_order]
+        neg = w - pos
+        wpos = np.add.reduceat(pos, self.auc_starts, axis=1)
+        wneg = np.add.reduceat(neg, self.auc_starts, axis=1)
+        below = np.cumsum(wneg, 1) - wneg
+        num = (wpos * (below + 0.5 * wneg)).sum(1)
+        return _nan_if_zero(num, wpos.sum(1) * wneg.sum(1))
+
+    def bootstrap_stats(self, B, seed, chunk=100):
+        """Statistics of B group-resamples (drawn in chunks to bound memory). Deterministic for a seed."""
+        rng = np.random.default_rng(seed)
+        draws = rng.integers(0, self.n_groups, size=(B, self.n_groups))
+        parts = []
+        for start in range(0, B, chunk):
+            block = draws[start:start + chunk]
+            counts = np.zeros((len(block), self.n_groups))
+            for b in range(len(block)):
+                counts[b] = np.bincount(block[b], minlength=self.n_groups)
+            parts.append(self.stats(counts[:, self.group]))
+        return {k: np.concatenate([part[k] for part in parts]) for k in parts[0]}
+
+
+def _ci(samples):
+    s = samples[~np.isnan(samples)]
+    if len(s) < max(10, 0.5 * len(samples)):
+        return None
+    lo, hi = np.percentile(s, [2.5, 97.5])
+    return [round(float(lo), 6), round(float(hi), 6)]
+
+
+def _num(x):
+    return None if x is None or (isinstance(x, float) and math.isnan(x)) else round(float(x), 6)
+
+
+def reliability(prep):
+    """10 equal bins of p over classification rows; p == 1.0 goes to the last bin."""
+    c = prep.cls
+    idx = np.minimum((prep.p[c] * BINS).astype(int), BINS - 1)
+    out = []
+    for b in range(BINS):
+        m = idx == b
+        n = int(m.sum())
+        out.append({"bin": f"[{b / BINS:.1f}, {(b + 1) / BINS:.1f}{']' if b == BINS - 1 else ')'}", "n": n,
+                    "mean_p": _num(prep.p[c][m].mean()) if n else None, "share_true": _num(prep.y[c][m].mean()) if n else None})
+    return out
+
+
+def build_report(rows, meta, B=1000, seed=20261021):
+    """Full metrics report for one model on one split. `meta` is copied into the header."""
+    prep = Prepared(rows)
+    point = prep.stats(np.ones((1, prep.n)))
+    boot = prep.bootstrap_stats(B, seed)
+
+    def stat(key):
+        return {"value": _num(point[key][0]), "ci95": _ci(boot[key])}
+
+    ts = sorted(r["ts"] for r in prep.rows)
+    header = {**meta, "window": [ts[0], ts[-1]], "n_rows": prep.n, "n_groups": prep.n_groups,
+              "n_without_null": int(len(prep.cls)), "n_null": int(prep.is_null.sum()),
+              "by_source": {s: sum(1 for r in prep.rows if r["source"] == s) for s in sorted({r["source"] for r in prep.rows})},
+              "bootstrap": {"unit": "group_id", "B": B, "seed": seed, "interval": "percentile 2.5-97.5"}}
+    classification = {k: stat(k) for k in ("accuracy_at_0.5", "log_loss", "brier", "auc")}
+    classification["base_rate_true"] = _num(point["base_rate"][0])
+    classification["mean_p"] = _num(point["mean_p"][0])
+    classification["n"] = int(len(prep.cls))
+
+    def eco_row(label, key, passed_mask=None):
+        passed = int(round(point[f"pass@{key}"][0]))
+        if key == "top20":
+            sel = np.zeros(prep.n, dtype=bool)
+            sel[prep.rank[: int(math.ceil(TOP_FRAC * prep.n))]] = True
+        else:
+            sel = prep.p >= float(key)
+        return {"rule": label, "passed": passed, "share_of_all": _num(passed / prep.n), "groups": int(len(set(prep.group[sel]))),
+                "mean_r": stat(f"mean_r@{key}"), "sum_r": _num(prep.econ[sel].sum()), "n_null_passed": int((sel & prep.is_null).sum())}
+
+    economics = [eco_row("все сигналы (порог 0)", "0.00")]
+    economics += [eco_row(f"p ≥ {t:.2f}", f"{t:.2f}") for t in THRESHOLDS]
+    economics.append(eco_row("верхние 20 % по p", "top20"))
+    null_row = {"n": int(prep.is_null.sum()), "mean_r": stat("null_mean_r"),
+                "passed_by_rule": {e["rule"]: e["n_null_passed"] for e in economics}}
+    return {"header": header, "classification": classification, "reliability": reliability(prep), "economics": economics, "null_rows": null_row}
+
+
+def honesty_check(report, tol_auc=0.5):
+    """Control for random p: AUC interval must contain 0.5 and every threshold row's interval must contain the 'all signals' mean."""
+    auc = report["classification"]["auc"]
+    base = report["economics"][0]["mean_r"]["value"]
+    auc_ok = auc["ci95"] is not None and auc["ci95"][0] <= tol_auc <= auc["ci95"][1]
+    bad = [e["rule"] for e in report["economics"][1:] if e["mean_r"]["ci95"] is not None and not (e["mean_r"]["ci95"][0] <= base <= e["mean_r"]["ci95"][1])]
+    return {"auc_interval_contains_0.5": auc_ok, "rules_whose_interval_misses_all_signals_mean": bad, "passed": auc_ok and not bad}
