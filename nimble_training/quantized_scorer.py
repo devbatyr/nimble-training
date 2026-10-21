@@ -32,11 +32,21 @@ def quantization_config(skip_modules=None):
     )
 
 
+def load_quantized_base(base_path, skip_modules=None, attention="sdpa"):
+    """4-bit NF4 Qwen3.5 base on GPU 0 (shared by the scorer and the trainer). Returns (model, loading_info)."""
+    from transformers import Qwen3_5ForConditionalGeneration
+
+    options = dict(dtype=torch.bfloat16, attn_implementation=attention, output_loading_info=True,
+                   quantization_config=quantization_config(skip_modules), device_map={"": 0})
+    base, loading = Qwen3_5ForConditionalGeneration.from_pretrained(base_path, **options)
+    return base, {k: v for k, v in loading.items() if v}
+
+
 class QuantizedCandidateScorer:
     def __init__(self, base_path, adapter_path, model_id="bespokelabs/Bespoke-Nimble-9B-v3", revision=None,
                  max_input_tokens=8192, temperature=1.0, skip_modules=None, drop_visual=False, attention="sdpa"):
         from peft import PeftModel
-        from transformers import AutoTokenizer, Qwen3_5ForConditionalGeneration
+        from transformers import AutoTokenizer
 
         if not torch.cuda.is_available():
             raise RuntimeError("This scorer requires a CUDA GPU")
@@ -47,10 +57,7 @@ class QuantizedCandidateScorer:
         contract = json.loads((Path(adapter_path) / "schema_config.json").read_text())
         self.prepare_prompts = validate_contract(contract, self.tokenizer)
 
-        options = dict(dtype=torch.bfloat16, attn_implementation=attention, output_loading_info=True,
-                       quantization_config=quantization_config(skip_modules), device_map={"": 0})
-        base, loading = Qwen3_5ForConditionalGeneration.from_pretrained(base_path, **options)
-        self.loading_info = {k: v for k, v in loading.items() if v}
+        base, self.loading_info = load_quantized_base(base_path, skip_modules, attention)
         peft_model = PeftModel.from_pretrained(base, adapter_path, is_trainable=False)
         self.model = peft_model.eval()
         inner = peft_model.base_model.model  # Qwen3_5ForConditionalGeneration
