@@ -165,7 +165,7 @@ def build(rows, report, path, sha, lengths, limit, debug):
         "news_present": {"share": round(sum(r.news_present for r in rows) / total, 4)},
         "validation": report.to_json(),
         "readiness": readiness_of(path),
-        "decision_source": dict(Counter(str(r.decision.get("source")) for r in rows)),
+        "decision_source": dict(Counter(r.decision_source for r in rows)),
         "observations": obs,
     }
 

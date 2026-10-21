@@ -111,6 +111,29 @@ def test_baselines_report_flow_and_idempotence(tmp_path):
     assert {p.name: p.read_bytes() for p in list((tmp_path / "rep").iterdir()) + list((tmp_path / "docs").iterdir())} == first   # byte-identical
 
 
+def test_no_readiness_banner_and_b_is_an_honesty_check_when_decision_source_is_none(tmp_path):
+    from nimble_training.metrics.report import BANNER_NO_READINESS
+
+    path, ds_id, proc, parts = synthetic_dataset(tmp_path)
+    pred = fake_predictions(tmp_path, ds_id, parts)
+    kw = dict(B=50, out_reports=tmp_path / "rep", out_docs=tmp_path / "docs", processed_root=proc, predictions_root=pred)
+    result = baselines.run(path, **kw)
+    md = next((tmp_path / "docs").glob("*.md")).read_text()
+    assert result["readiness"] == "none" and md.startswith(BANNER_NO_READINESS) and "DEBUG" not in md.splitlines()[0]
+    assert "Правило старой системы" in md                               # synthetic rows carry a real decision source
+    for name in sp.SPLITS:                                                # same rows with decision.source = none
+        f = pipeline.processed_dir(ds_id, False, proc) / f"{name}.jsonl"
+        rows = [json.loads(l) for l in f.read_text().splitlines()]
+        for r in rows:
+            r["decision"]["source"] = "none"
+        f.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    baselines.run(path, **kw)
+    assert "проверка честности" in next((tmp_path / "docs").glob("*.md")).read_text()
+    (tmp_path / "data.jsonl.readiness.json").write_text("{}")
+    assert baselines.run(path, **kw)["readiness"] == "present"
+    assert not next((tmp_path / "docs").glob("*.md")).read_text().startswith(BANNER_NO_READINESS)
+
+
 def test_debug_report_is_marked(tmp_path):
     path, ds_id, proc, parts = synthetic_dataset(tmp_path)
     # build the same data as a debug run: processed dir with the -debug suffix and debug rows

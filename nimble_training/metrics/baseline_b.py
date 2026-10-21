@@ -49,3 +49,12 @@ def predict(mapping, confidence):
 def apply(mapping, rows):
     """{id: p} for split rows (dicts with id and decision.confidence)."""
     return {r["id"]: predict(mapping, r["decision"]["confidence"]) for r in rows}
+
+
+def decision_sources(rows):
+    """{source: n} of the stored decisions (processed rows). 'none' = the export has no old-system decision: B is then an honesty check."""
+    out = {}
+    for r in rows:
+        key = str(r["decision"].get("source"))
+        out[key] = out.get(key, 0) + 1
+    return out

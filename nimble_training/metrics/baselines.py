@@ -62,6 +62,7 @@ def run(dataset_path, debug=False, model_version=None, B=1000, out_reports=None,
 
     # baseline B: fitted on train only
     mapping = baseline_b.fit(train)
+    sources = baseline_b.decision_sources(train + valid + test)
     preds = {"B": {s: baseline_b.apply(mapping, split_rows[s]) for s in SPLITS}}
     # baseline A: predictions computed by the server on the GPU machine
     pred_dir = find_predictions(ds_id, debug, model_version) if predictions_root is None else predictions_root
@@ -89,7 +90,7 @@ def run(dataset_path, debug=False, model_version=None, B=1000, out_reports=None,
     honesty = {s: honesty_check(reports["R"][s]) for s in SPLITS}
     b_flags = {s: flags(reports["B"][s]) for s in SPLITS}
 
-    result = {"debug": debug, "dataset_id": ds_id + suffix(debug), "split_config": config_name, "econ_field": econ_kind,
+    result = {"debug": debug, "readiness": "none" if debug else passport_mod.readiness_of(dataset_path), "decision_sources": sources, "dataset_id": ds_id + suffix(debug), "split_config": config_name, "econ_field": econ_kind,
               "baseline_a": {"model_version": a_version, "run_info": run_info},
               "baseline_b": {"mapping_file": f"reports/phase3/baseline_b_mapping-{ds_id}{suffix(debug)}.json", "method": mapping["method"],
                              "unexpectedly_works": b_flags},
@@ -109,6 +110,8 @@ def markdown(result, mapping):
     out = []
     if result["debug"]:
         out += [report_md.BANNER_DEBUG, ""]
+    elif result.get("readiness") == "none":
+        out += [report_md.BANNER_NO_READINESS, ""]
     out += [f"# Бейзлайны A и B — `{result['dataset_id']}`", "",
             f"Конфиг сплита `{result['split_config']}`. Экономика: `{result['econ_field']}`. Интервалы — бутстреп по `group_id` "
             f"(B = {result['models']['A']['valid']['header']['bootstrap']['B']}, seed {result['models']['A']['valid']['header']['bootstrap']['seed']}).", ""]
@@ -120,7 +123,8 @@ def markdown(result, mapping):
                    (f"; время от первой до последней записи {info['wall_seconds_first_to_last_write'] / 3600:.2f} ч" if info.get("wall_seconds_first_to_last_write") else "") + ".")
         if info.get("recheck"):
             out.append("Детерминизм (повторный скоринг случайных `id`, p побитово): " + ", ".join(f"{s}: {v['bit_identical']}/{v['checked']}" for s, v in info["recheck"].items()) + ".")
-    out += ["", "## Бейзлайн B", "", f"Правило старой системы: `decision.confidence` → вероятность `reach_1r = true`, монотонная калибровка, подобранная **только на train** ({mapping['method']}); "
+    out += ["", "## Бейзлайн B", "", (f"В этом файле `decision.source` = {result['decision_sources']}: решения старой системы нет, поэтому B — **проверка честности**, а не «старая система». " if set(result.get("decision_sources", {})) == {"none"} else "Правило старой системы: ") +
+            f"`decision.confidence` → вероятность `reach_1r = true`, монотонная калибровка, подобранная **только на train** ({mapping['method']}); "
             f"train: {mapping['n_train_rows']} строк без `null` после дедупа, confidence в [{mapping['confidence_range_in_train'][0]}, {mapping['confidence_range_in_train'][1]}], "
             f"блоков {len(mapping['blocks'])}; отображение — `{result['baseline_b']['mapping_file']}`."]
     flags = result["baseline_b"]["unexpectedly_works"]

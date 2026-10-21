@@ -74,6 +74,11 @@ class Row:
         return "net_r" if self.net_r is not None else "gross_no_fees"
 
     @property
+    def decision_source(self):
+        """Origin of the stored decision ('none' in exports without an old system); for the passport only."""
+        return str(self.decision.get("source"))
+
+    @property
     def end_ts(self):
         return self.ts + timedelta(hours=self.horizon_hours)
 
