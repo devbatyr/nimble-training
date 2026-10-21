@@ -61,6 +61,21 @@ def test_passport_has_aggregates_only(tmp_path, have_tokenizer):
     assert passport["prompt_tokens"]["rows_over_limit"] == 0 and passport["groups"]["count"] > 0
 
 
+def test_readiness_banner_and_split_summaries(tmp_path, have_tokenizer):
+    from nimble_training.data.passport import READINESS_BANNER
+
+    _, passport = run(tmp_path, "d", synthetic(), debug=False)
+    assert passport["readiness"] == "none" and passport["decision_source"] == {"threshold_v1": passport["rows"]["valid"]}
+    text = next((tmp_path / "docs").iterdir()).read_text()
+    assert READINESS_BANNER in text and "DEBUG" not in text.split("\n")[2]
+    for s in passport["splits"]["splits"].values():
+        assert s["prompt_tokens"]["max"] >= s["prompt_tokens"]["min"] > 0 and set(s["by_year"]) == {"2026"} and 0 <= s["share_true"] <= 1
+    assert all(passport["splits"]["leak_checks"]["max_label_end_before_next_split_start"].values())
+    (tmp_path / "d.jsonl.readiness.json").write_text("{}")
+    _, with_passport = run(tmp_path, "d", synthetic(), debug=False)
+    assert with_passport["readiness"] == "present"
+
+
 def test_format_1_0_needs_debug_and_is_marked(tmp_path, have_tokenizer, capsys):
     path = write_jsonl(tmp_path / "old.jsonl", synthetic(v1_0=True))
     assert cli.main(["validate", str(path)]) == 2 and "--debug" in capsys.readouterr().err
@@ -111,3 +126,21 @@ def test_real_debug_output_time_order_and_groups():
     train_end = next(l.split(":", 1)[1].strip().strip("'") for l in config.splitlines() if l.startswith("train_end"))
     assert max(ts["train"]) < train_end and min(ts["valid"]) >= train_end
     assert all(r["debug"] is True for s in rows for r in rows[s])
+
+
+E04_OUT = sorted((REPO_ROOT / "data" / "processed").glob("dataset_2024-01-01_2026-08-31_E04_debug_v1-*")) if (REPO_ROOT / "data" / "processed").exists() else []
+
+
+@pytest.mark.skipif(not E04_OUT, reason="the E04 export is only processed on voyager")
+def test_real_e04_output_no_leaks_with_24h_horizon():
+    from datetime import datetime, timezone
+
+    out = E04_OUT[0]
+    rows = {s: [json.loads(l) for l in (out / f"{s}.jsonl").open()] for s in sp.SPLITS}
+    assert all(r["horizon_hours"] == 24.0 and r["debug"] is False for s in rows for r in rows[s])
+    end = {s: max(datetime.fromisoformat(r["signal_ts"].replace("Z", "+00:00")) + timedelta(hours=r["horizon_hours"]) for r in rows[s]) for s in rows}
+    start = {s: min(datetime.fromisoformat(r["signal_ts"].replace("Z", "+00:00")) for r in rows[s]) for s in rows}
+    assert end["train"] <= start["valid"] and end["valid"] <= start["test"]
+    groups = {s: {r["group_id"] for r in rows[s]} for s in rows}
+    assert not (groups["train"] & groups["valid"]) and not (groups["valid"] & groups["test"]) and not (groups["train"] & groups["test"])
+    assert all(r["decision"]["source"] == "none" for s in rows for r in rows[s])

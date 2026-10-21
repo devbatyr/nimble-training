@@ -1,6 +1,6 @@
 """Streaming loader + validator for dataset JSONL against docs/dataset-contract.md 1.2, section 1.
 
-Inconsistencies are never repaired: a row with any error is excluded and counted (code, count, up to 5 ids).
+Inconsistencies are never repaired: a row with any error is excluded and counted (code, count, ids).
 Format 1.0 files (no group_id / reach_1r / fees_r / net_r) are accepted only with debug=True, which derives the
 missing fields and marks them in `Row.derived`.
 """
@@ -106,7 +106,7 @@ class ValidationReport:
     def add_error(self, code, row_id):
         entry = self.errors.setdefault(code, {"count": 0, "ids": []})
         entry["count"] += 1
-        if len(entry["ids"]) < 5:
+        if len(entry["ids"]) < 1000:
             entry["ids"].append(row_id)
 
     def to_json(self):

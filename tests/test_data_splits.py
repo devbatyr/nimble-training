@@ -72,6 +72,20 @@ def test_purge_drops_rows_whose_horizon_crosses_the_boundary(tmp_path):
     assert len(off["train"]) == 3
 
 
+def test_purge_with_24h_horizon_takes_the_horizon_of_each_row(tmp_path):
+    t_end = sp.midnight(TRAIN_END)
+    makes = [make_row(1, ts=t_end - timedelta(hours=20), horizon=24),    # 24 h window reaches 4 h into valid -> purged
+             make_row(2, ts=t_end - timedelta(hours=24), horizon=24),    # window ends exactly at the boundary -> kept
+             make_row(3, ts=t_end - timedelta(hours=30), horizon=24, symbol="ETHUSDT"),   # kept
+             make_row(4, ts=t_end - timedelta(hours=2), horizon=1, symbol="BTCUSDT"),    # short own horizon: ends before the boundary -> kept
+             make_row(5, ts=t_end - timedelta(hours=2), horizon=4, symbol="XRPUSDT"),    # same signal time, 4 h horizon -> purged
+             make_row(6, ts=t_end - timedelta(hours=1), horizon=24, symbol="ADAUSDT")]   # purged
+    out, purged = sp.assign(rows_from(tmp_path, makes), TRAIN_END, VALID_END)
+    assert sorted(r.id for r in purged["train"]) == ["replay:test:1", "replay:test:5", "replay:test:6"]
+    assert sorted(r.id for r in out["train"]) == ["replay:test:2", "replay:test:3", "replay:test:4"]
+    assert all(r.end_ts <= t_end for r in out["train"])
+
+
 def test_replay_hours_and_4h_horizon_purge_nothing(tmp_path):
     rows = spread(tmp_path)  # signals 04:00-14:45 UTC, horizon 4h: never reaches midnight
     assert sum(p["purged"] for p in pipeline.make_splits(rows, CONFIG).values()) == 0

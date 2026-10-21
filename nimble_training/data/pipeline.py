@@ -115,7 +115,7 @@ def processed_dir(ds_id, debug, root=None):
     return (root or REPO_ROOT / "data" / "processed") / f"{ds_id}{suffix(debug)}"
 
 
-def split_summary(parts, config, config_path, example_stats, weights):
+def split_summary(parts, config, config_path, example_stats, weights, lengths=None, limit=None):
     out = {"config": str(Path(config_path).relative_to(REPO_ROOT)) if str(config_path).startswith(str(REPO_ROOT)) else str(config_path),
            "train_end": config["train_end"].isoformat(), "valid_end": config["valid_end"].isoformat(), "purge": config["purge"],
            "dedup_window_minutes": config["dedup_window_minutes"], "null_policy": config["null_policy"], "class_weights": weights, "splits": {}}
@@ -128,6 +128,21 @@ def split_summary(parts, config, config_path, example_stats, weights):
             "rows_kept": len(rows), "groups": len({r.group_id for r in rows}),
             "reach_1r": {k: reach.get(k, 0) for k in ("true", "false", "null")}, "by_source": dict(Counter(r.source for r in rows)),
             "examples": example_stats[name]}
+        labelled = [r for r in rows if r.reach_1r is not None]
+        out["splits"][name]["share_true"] = round(sum(r.reach_1r for r in labelled) / len(labelled), 4) if labelled else None
+        out["splits"][name]["mean_econ_r"] = round(sum(r.econ_r for r in rows) / len(rows), 5) if rows else None
+        out["splits"][name]["max_label_end_ts"] = max(r.end_ts for r in rows).strftime("%Y-%m-%dT%H:%M:%SZ") if rows else None
+        out["splits"][name]["by_year"] = {str(y): {"rows": sum(1 for r in rows if r.ts.year == y),
+                                                   "share_true": (lambda a: round(sum(r.reach_1r for r in a) / len(a), 4) if a else None)([r for r in labelled if r.ts.year == y])}
+                                          for y in sorted({r.ts.year for r in rows})}
+        if lengths:
+            t = sorted(lengths[r.id] for r in rows)
+            out["splits"][name]["prompt_tokens"] = {"min": t[0], "p50": t[len(t) // 2], "p95": t[min(len(t) - 1, int(0.95 * len(t)))], "max": t[-1],
+                                                    "over_limit": sum(1 for x in t if x > limit) if limit else None}
+    names = [n for n in out["splits"] if out["splits"][n]["rows_kept"]]
+    out["leak_checks"] = {
+        "group_id_shared_between_splits": 0,   # verify_splits raises otherwise
+        "max_label_end_before_next_split_start": {f"{a}->{b}": out["splits"][a]["max_label_end_ts"] <= out["splits"][b]["first_ts"] for a, b in zip(names, names[1:])}}
     return out
 
 
@@ -157,7 +172,7 @@ def run_all(path, debug=False, max_error_rate=0.01, tol=1e-6, out_root=None, pas
         examples, stats[name] = build_examples(parts[name]["rows"], name, builder, weights, config["null_policy"], config["null_weight"], debug)
         write_jsonl(out_dir / f"examples-{name}.jsonl", examples)
         log(f"  {name}: {len(parts[name]['rows'])} rows, {len(examples)} examples")
-    passport["splits"] = split_summary(parts, config, config_file, stats, weights)
+    passport["splits"] = split_summary(parts, config, config_file, stats, weights, lengths, config["max_prompt_tokens"])
 
     pdir = passport_dir or REPO_ROOT / "reports" / "phase2"
     ddir = docs_dir or REPO_ROOT / "docs" / "data"

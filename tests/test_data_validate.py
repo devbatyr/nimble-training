@@ -66,6 +66,24 @@ def test_each_error_is_caught_with_its_code(tmp_path, row, code):
     assert report.errors[code]["ids"] == [row.get("id", "line:2")]
 
 
+@pytest.mark.parametrize("kind,code", [("false", "reach_false_mfe"), ("null", "reach_null_mfe")])
+def test_mfe_exactly_one_is_a_reach_by_contract_text(tmp_path, kind, code):
+    """Contract 1.2: reach_1r is true iff mfe_r >= 1 before the stop. mfe_r == 1.0 with false/null is inconsistent (12 rows in the E04 export)."""
+    rows, report = run(tmp_path, [make_row(1), mutate("labels.mfe_r", 1.0, kind=kind)])
+    assert code in report.errors and report.rows_valid == 1
+
+
+def test_mfe_exactly_one_with_reach_true_passes(tmp_path):
+    rows, report = run(tmp_path, [make_row(1), mutate("labels.mfe_r", 1.0, kind="true_neutral")])
+    assert not report.errors and report.rows_valid == 2
+
+
+def test_error_report_keeps_every_id(tmp_path):
+    bad = [mutate("labels.mfe_r", 1.0) | {"id": f"replay:test:{i}"} for i in range(8)]
+    rows, report = run(tmp_path, [make_row(100)] + bad)
+    assert report.errors["reach_false_mfe"]["count"] == 8 and len(report.errors["reach_false_mfe"]["ids"]) == 8
+
+
 def test_duplicate_id(tmp_path):
     rows, report = run(tmp_path, [make_row(1), make_row(1)])
     assert report.errors["duplicate_id"]["count"] == 1 and report.rows_valid == 1

@@ -1,0 +1,486 @@
+{
+ "debug": false,
+ "dataset_id": "dataset_2024-01-01_2026-08-31_E04_debug_v1-3ac5347a74a0",
+ "dataset": {
+  "file": "dataset_2024-01-01_2026-08-31_E04_debug_v1.jsonl",
+  "sha256": "3ac5347a74a0b38dccb98b11d855fcea40a6309e1e6ba93109b112fbe8c02ea5",
+  "manifest": "dataset_2024-01-01_2026-08-31_E04_debug_v1.jsonl.manifest.json",
+  "manifest_sha256": "3ac5347a74a0b38dccb98b11d855fcea40a6309e1e6ba93109b112fbe8c02ea5",
+  "sha256_matches_manifest": true,
+  "manifest_rows": 27657,
+  "manifest_contract": "1.2",
+  "format": "1.2"
+ },
+ "period": {
+  "signal_ts_min": "2024-01-01T03:00:00Z",
+  "signal_ts_max": "2026-08-31T13:00:00Z"
+ },
+ "rows": {
+  "in_file": 27657,
+  "valid": 27645,
+  "excluded_by_validation": 12,
+  "by_source": {
+   "replay": 27645
+  }
+ },
+ "labels": {
+  "reach_1r": {
+   "true": {
+    "n": 13433,
+    "share": 0.4859
+   },
+   "false": {
+    "n": 12907,
+    "share": 0.4669
+   },
+   "null": {
+    "n": 1305,
+    "share": 0.0472
+   }
+  },
+  "reach_1r_by_source": {
+   "replay": {
+    "true": 13433,
+    "false": 12907,
+    "null": 1305
+   }
+  },
+  "reach_1r_origin": "from file",
+  "outcome": {
+   "sl_hit": {
+    "n": 15811,
+    "share": 0.5719
+   },
+   "tp_hit": {
+    "n": 7264,
+    "share": 0.2628
+   },
+   "neutral": {
+    "n": 4570,
+    "share": 0.1653
+   }
+  }
+ },
+ "economics": {
+  "field": "net_r",
+  "mean": 0.00339,
+  "mean_fees_r": 0.02689,
+  "note": "net_r = r_multiple - fees_r"
+ },
+ "symbols": {
+  "count": 339,
+  "top10": {
+   "ETHUSDT": {
+    "n": 617,
+    "share": 0.0223
+   },
+   "DOGEUSDT": {
+    "n": 585,
+    "share": 0.0212
+   },
+   "XRPUSDT": {
+    "n": 580,
+    "share": 0.021
+   },
+   "BNBUSDT": {
+    "n": 580,
+    "share": 0.021
+   },
+   "1000PEPEUSDT": {
+    "n": 572,
+    "share": 0.0207
+   },
+   "SOLUSDT": {
+    "n": 571,
+    "share": 0.0207
+   },
+   "ADAUSDT": {
+    "n": 568,
+    "share": 0.0205
+   },
+   "SUIUSDT": {
+    "n": 563,
+    "share": 0.0204
+   },
+   "LINKUSDT": {
+    "n": 560,
+    "share": 0.0203
+   },
+   "AVAXUSDT": {
+    "n": 558,
+    "share": 0.0202
+   }
+  },
+  "rows_per_symbol": {
+   "min": 2,
+   "p50": 33,
+   "max": 617
+  }
+ },
+ "direction": {
+  "short": {
+   "n": 15716,
+   "share": 0.5685
+  },
+  "long": {
+   "n": 11929,
+   "share": 0.4315
+  }
+ },
+ "horizon_hours": {
+  "24.0": {
+   "n": 27645,
+   "share": 1.0
+  }
+ },
+ "hours_utc": {
+  "03": 201,
+  "04": 4336,
+  "05": 2149,
+  "06": 1889,
+  "07": 1891,
+  "08": 4191,
+  "09": 3106,
+  "10": 2593,
+  "11": 2326,
+  "12": 2420,
+  "13": 2543
+ },
+ "groups": {
+  "count": 24673,
+  "rows_per_group": {
+   "min": 1,
+   "max": 6,
+   "p50": 1,
+   "p95": 2
+  }
+ },
+ "prompt_tokens": {
+  "min": 631,
+  "max": 692,
+  "p50": 656,
+  "p95": 672,
+  "limit": 2048,
+  "rows_over_limit": 0,
+  "what": "full prompt: card + question reach_1r + schema/system text, Qwen3.5 tokenizer, same code as training examples"
+ },
+ "news_present": {
+  "share": 0.0
+ },
+ "validation": {
+  "path_name": "dataset_2024-01-01_2026-08-31_E04_debug_v1.jsonl",
+  "debug": false,
+  "format": "1.2",
+  "rows_total": 27657,
+  "rows_valid": 27645,
+  "rows_with_errors": 12,
+  "error_rate": 0.00043388653867013776,
+  "errors": {
+   "reach_false_mfe": {
+    "count": 9,
+    "ids": [
+     "replay:E08-E04-v1:5180",
+     "replay:E08-E04-v1:20089",
+     "replay:E08-E04-v1:22809",
+     "replay:E08-E04-v1:23603",
+     "replay:E08-E04-v1:24296",
+     "replay:E08-E04-v1:24893",
+     "replay:E08-E04-v1:25587",
+     "replay:E08-E04-v1:26163",
+     "replay:E08-E04-v1:27234"
+    ],
+    "meaning": "reach_1r=false but mfe_r >= 1"
+   },
+   "reach_null_mfe": {
+    "count": 3,
+    "ids": [
+     "replay:E08-E04-v1:5580",
+     "replay:E08-E04-v1:16017",
+     "replay:E08-E04-v1:20203"
+    ],
+    "meaning": "reach_1r=null but mfe_r >= 1"
+   }
+  },
+  "derived_fields": {},
+  "net_r_tolerance": 1e-06,
+  "net_r_max_abs_deviation": 4.440892098500626e-16
+ },
+ "readiness": "none",
+ "decision_source": {
+  "none": 27645
+ },
+ "observations": {
+  "dates_and_times_in_card_text": {
+   "line_templates": [
+    {
+     "template": "Session: ACTIVE, ####-##-## ##:## Asia/Almaty (Monday).",
+     "rows": 4698
+    },
+    {
+     "template": "Session: ACTIVE, ####-##-## ##:## Asia/Almaty (Friday).",
+     "rows": 4045
+    },
+    {
+     "template": "Session: ACTIVE, ####-##-## ##:## Asia/Almaty (Sunday).",
+     "rows": 3924
+    },
+    {
+     "template": "Session: ACTIVE, ####-##-## ##:## Asia/Almaty (Tuesday).",
+     "rows": 3922
+    },
+    {
+     "template": "Session: ACTIVE, ####-##-## ##:## Asia/Almaty (Wednesday).",
+     "rows": 3884
+    },
+    {
+     "template": "Session: ACTIVE, ####-##-## ##:## Asia/Almaty (Thursday).",
+     "rows": 3672
+    },
+    {
+     "template": "Session: ACTIVE, ####-##-## ##:## Asia/Almaty (Saturday).",
+     "rows": 3500
+    }
+   ],
+   "distinct_dates_in_text": 973,
+   "distinct_dates_in_session_line": 973,
+   "note": "A card carries the calendar date/time of the signal (Session line, plus dated news lines in live rows); a model can memorise replay days from them. Observation only: card_v1 is not changed."
+  },
+  "outcome_like_strings_in_context": {
+   "patterns": {
+    "tp_hit|sl_hit": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "outcome": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "r_multiple|net_r|fees_r": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "mfe|mae": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "hit": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "filled": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "closed": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "profit": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "loss": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "realized": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    },
+    "stopped": {
+     "rows": 0,
+     "matches": 0,
+     "examples_masked": []
+    }
+   },
+   "rows_with_any": 0
+  },
+  "repeats_prices_ignored": {
+   "within_1h": {
+    "symbol_direction": {
+     "rows_with_earlier_signal": 315,
+     "share": 0.0114
+    },
+    "symbol": {
+     "rows_with_earlier_signal": 323,
+     "share": 0.0117
+    }
+   },
+   "within_4h": {
+    "symbol_direction": {
+     "rows_with_earlier_signal": 1700,
+     "share": 0.0615
+    },
+    "symbol": {
+     "rows_with_earlier_signal": 1761,
+     "share": 0.0637
+    }
+   },
+   "note": "share of rows having an earlier row of the same key within the window; trading-bot quotes 55 % within 4 h"
+  }
+ },
+ "splits": {
+  "config": "configs/splits/dataset_2024-01-01_2026-08-31_E04_debug_v1-3ac5347a74a0.yaml",
+  "train_end": "2025-11-12",
+  "valid_end": "2026-04-07",
+  "purge": true,
+  "dedup_window_minutes": 60,
+  "null_policy": "exclude",
+  "class_weights": {
+   "true": 0.9934948170086736,
+   "false": 1.0065909334476477,
+   "n_true": 9454.0,
+   "n_false": 9331.0
+  },
+  "splits": {
+   "train": {
+    "first_ts": "2024-01-01T03:00:00Z",
+    "last_ts": "2025-11-10T13:00:00Z",
+    "rows_in_window": 19466,
+    "purged": 17,
+    "dedup_dropped": 0,
+    "dedup_dropped_without_prices": 209,
+    "rows_kept": 19449,
+    "groups": 17252,
+    "reach_1r": {
+     "true": 9454,
+     "false": 9331,
+     "null": 664
+    },
+    "by_source": {
+     "replay": 19449
+    },
+    "examples": {
+     "rows": 19449,
+     "examples": 18785,
+     "skipped_null": 664,
+     "rejected_too_long": 0,
+     "longest_rejected": null
+    },
+    "share_true": 0.5033,
+    "mean_econ_r": -0.01363,
+    "max_label_end_ts": "2025-11-11T13:00:00Z",
+    "by_year": {
+     "2024": {
+      "rows": 10241,
+      "share_true": 0.4986
+     },
+     "2025": {
+      "rows": 9208,
+      "share_true": 0.5085
+     }
+    },
+    "prompt_tokens": {
+     "min": 631,
+     "p50": 656,
+     "p95": 673,
+     "max": 692,
+     "over_limit": 0
+    }
+   },
+   "valid": {
+    "first_ts": "2025-11-12T04:00:00Z",
+    "last_ts": "2026-04-05T13:00:00Z",
+    "rows_in_window": 4185,
+    "purged": 39,
+    "dedup_dropped": 0,
+    "dedup_dropped_without_prices": 47,
+    "rows_kept": 4146,
+    "groups": 3762,
+    "reach_1r": {
+     "true": 2061,
+     "false": 1865,
+     "null": 220
+    },
+    "by_source": {
+     "replay": 4146
+    },
+    "examples": {
+     "rows": 4146,
+     "examples": 3926,
+     "skipped_null": 220,
+     "rejected_too_long": 0,
+     "longest_rejected": null
+    },
+    "share_true": 0.525,
+    "mean_econ_r": 0.05108,
+    "max_label_end_ts": "2026-04-06T13:00:00Z",
+    "by_year": {
+     "2025": {
+      "rows": 1373,
+      "share_true": 0.5218
+     },
+     "2026": {
+      "rows": 2773,
+      "share_true": 0.5265
+     }
+    },
+    "prompt_tokens": {
+     "min": 634,
+     "p50": 655,
+     "p95": 670,
+     "max": 690,
+     "over_limit": 0
+    }
+   },
+   "test": {
+    "first_ts": "2026-04-07T05:00:00Z",
+    "last_ts": "2026-08-31T13:00:00Z",
+    "rows_in_window": 3994,
+    "purged": 0,
+    "dedup_dropped": 0,
+    "dedup_dropped_without_prices": 45,
+    "rows_kept": 3994,
+    "groups": 3608,
+    "reach_1r": {
+     "true": 1897,
+     "false": 1680,
+     "null": 417
+    },
+    "by_source": {
+     "replay": 3994
+    },
+    "examples": {
+     "rows": 3994,
+     "examples": 3577,
+     "skipped_null": 417,
+     "rejected_too_long": 0,
+     "longest_rejected": null
+    },
+    "share_true": 0.5303,
+    "mean_econ_r": 0.04176,
+    "max_label_end_ts": "2026-09-01T13:00:00Z",
+    "by_year": {
+     "2026": {
+      "rows": 3994,
+      "share_true": 0.5303
+     }
+    },
+    "prompt_tokens": {
+     "min": 634,
+     "p50": 654,
+     "p95": 669,
+     "max": 688,
+     "over_limit": 0
+    }
+   }
+  },
+  "leak_checks": {
+   "group_id_shared_between_splits": 0,
+   "max_label_end_before_next_split_start": {
+    "train->valid": true,
+    "valid->test": true
+   }
+  }
+ }
+}

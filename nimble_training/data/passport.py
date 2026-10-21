@@ -28,6 +28,14 @@ def sha256_file(path, chunk=1 << 20):
     return digest.hexdigest()
 
 
+READINESS_BANNER = "БЕЗ ПАСПОРТА ГОТОВНОСТИ — отладочный экспорт 1.2, выводов о качестве не делать"
+
+
+def readiness_of(path):
+    """'none' unless trading-bot's readiness passport sits next to the file (`<file>.readiness.json`). Not the same as `debug` (format 1.0)."""
+    return "present" if Path(str(path) + ".readiness.json").exists() else "none"
+
+
 def dataset_id(path, sha):
     return f"{Path(path).stem}-{sha[:12]}"
 
@@ -156,6 +164,8 @@ def build(rows, report, path, sha, lengths, limit, debug):
                           "what": "full prompt: card + question reach_1r + schema/system text, Qwen3.5 tokenizer, same code as training examples"},
         "news_present": {"share": round(sum(r.news_present for r in rows) / total, 4)},
         "validation": report.to_json(),
+        "readiness": readiness_of(path),
+        "decision_source": dict(Counter(str(r.decision.get("source")) for r in rows)),
         "observations": obs,
     }
 
@@ -170,6 +180,8 @@ def _table(d, head):
 def to_markdown(p):
     dbg = "> **DEBUG.** Отладочный файл формата 1.0: паспорт описывает механику и форму данных, не качество модели. Любые выводы о качестве по нему недопустимы.\n\n" if p["debug"] else ""
     v, o = p["validation"], p["observations"]
+    if p.get("readiness") == "none" and not p["debug"]:
+        dbg += f"> **{READINESS_BANNER}** (принцип 11): паспорта готовности от trading-bot у файла нет; цифры описывают форму данных.\n\n"
     out = [f"# Паспорт датасета `{p['dataset_id']}`" + (" (debug)" if p["debug"] else ""), "", dbg +
            f"Файл `{p['dataset']['file']}`, формат {p['dataset']['format']}, sha256 `{p['dataset']['sha256']}`; "
            f"совпадает с манифестом: {p['dataset'].get('sha256_matches_manifest')}. Период {p['period']['signal_ts_min']} … {p['period']['signal_ts_max']}.", "",
@@ -184,8 +196,12 @@ def to_markdown(p):
            f"Горизонты: {p['horizon_hours']}. Доля `news_present`: {p['news_present']['share']:.1%}. Часы UTC (строк): {p['hours_utc']}.", "",
            f"## Длина промпта (токены Qwen3.5)\n\nmin {p['prompt_tokens']['min']}, p50 {p['prompt_tokens']['p50']}, p95 {p['prompt_tokens']['p95']}, max {p['prompt_tokens']['max']}; "
            f"лимит {p['prompt_tokens']['limit']}, длиннее лимита: {p['prompt_tokens']['rows_over_limit']}. ({p['prompt_tokens']['what']}.)", "",
-           "## Валидация\n", f"Ошибок по кодам: " + (", ".join(f"`{c}` × {e['count']} (напр. {', '.join(e['ids'][:3])})" for c, e in v["errors"].items()) or "нет") +
+           "## Валидация\n", f"Ошибок по кодам: " + (", ".join(f"`{c}` × {e['count']} ({e['meaning']})" for c, e in v["errors"].items()) or "нет") +
            f". Выведено в debug: {v['derived_fields'] or '—'}. Макс. |net_r − (r_multiple − fees_r)|: {v['net_r_max_abs_deviation']}.", ""]
+    for c, e in v["errors"].items():
+        out += [f"Исключённые строки `{c}` ({e['count']}): " + ", ".join(f"`{i}`" for i in e["ids"]), ""]
+    if p.get("decision_source"):
+        out += [f"`decision.source` в валидных строках: {p['decision_source']} (`none`: решения старой системы нет, `confidence` в карточке-метаданных остаётся только для проверки честности — бейзлайн B).", ""]
     out += ["## Наблюдения для владельца (без выводов о качестве)", "",
             f"**Дата и время в тексте карточки.** {o['dates_and_times_in_card_text']['note']} Различных дат в тексте: {o['dates_and_times_in_card_text']['distinct_dates_in_text']}, "
             f"в строке `Session`: {o['dates_and_times_in_card_text']['distinct_dates_in_session_line']}. Шаблоны строк с датой/временем (цифры заменены на `#`):", ""]
@@ -212,6 +228,17 @@ def split_markdown(sp):
         out.append(f"| {name} | {s['first_ts']} … {s['last_ts']} | {s['rows_in_window']} | {s['purged']} | {s['dedup_dropped']} | {s['rows_kept']} | {s['groups']} | "
                    f"{s['reach_1r']['true']}/{s['reach_1r']['false']}/{s['reach_1r']['null']} | {s['by_source'].get('live', 0)} | {s['examples']['examples']} | "
                    f"{s['examples']['skipped_null']} / {s['examples']['rejected_too_long']} |")
+    out += ["", "### Состав сплитов (после purge и дедупа)", "",
+            "| сплит | доля `reach_1r = true` (без null) | средний `econ_r` | токены min / p50 / p95 / max | длиннее лимита | макс. `signal_ts + horizon` |", "|---|---|---|---|---|---|"]
+    for name, s in sp["splits"].items():
+        t = s.get("prompt_tokens") or {}
+        out.append(f"| {name} | {s.get('share_true')} | {s.get('mean_econ_r')} | {t.get('min')} / {t.get('p50')} / {t.get('p95')} / {t.get('max')} | {t.get('over_limit')} | {s.get('max_label_end_ts')} |")
+    out += ["", "По годам (строк / доля «да»): " + "; ".join(f"{name}: " + ", ".join(f"{y} — {v['rows']} / {v['share_true']}" for y, v in s.get("by_year", {}).items())
+                                                          for name, s in sp["splits"].items()), ""]
+    lc = sp.get("leak_checks")
+    if lc:
+        out += [f"Проверки утечек: пересечение `group_id` между сплитами {lc['group_id_shared_between_splits']}; конец окна меток (`signal_ts + horizon`) не позже начала следующего сплита: {lc['max_label_end_before_next_split_start']}. "
+                "Purge берёт `horizon_hours` самой строки.", ""]
     out += ["", "Дедуп для информации: если бы правило было «тот же символ и направление в пределах окна, без сравнения цен», ушло бы: " +
             ", ".join(f"{n} {s['dedup_dropped_without_prices']}" for n, s in sp["splits"].items()) + ".", "",
             f"Веса классов (только train, после дедупа и исключения null): {sp['class_weights']}.", ""]
