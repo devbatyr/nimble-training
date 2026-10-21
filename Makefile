@@ -1,4 +1,4 @@
-.PHONY: setup test install-service data tokenizer data-test
+.PHONY: setup test install-service data tokenizer data-test baselines metrics-test
 
 setup:
 	git submodule update --init
@@ -24,3 +24,14 @@ data:
 
 data-test:
 	PYTHONPATH=. uv run $(DATA_ENV) pytest -q tests/test_data_validate.py tests/test_data_splits.py tests/test_data_examples.py tests/test_data_pipeline.py
+
+# Baselines A and B + metrics report (Phase 3). Light environment (numpy only); A's predictions come from the GPU server (scripts/baseline_a.sh).
+# make baselines DATASET=data/incoming/<file>.jsonl [DEBUG=1]   (runs `make data` first if the splits are missing)
+BASE_ENV = --no-project --with numpy --with pyyaml --with pytest
+
+baselines:
+	@test -n "$(DATASET)" || (echo "usage: make baselines DATASET=data/incoming/<file>.jsonl [DEBUG=1]"; exit 2)
+	PYTHONPATH=. OMP_NUM_THREADS=1 uv run $(BASE_ENV) python -m nimble_training.metrics baselines $(DATASET) $(if $(DEBUG),--debug,)
+
+metrics-test:
+	PYTHONPATH=. OMP_NUM_THREADS=1 uv run $(BASE_ENV) pytest -q tests/test_metrics.py tests/test_baselines.py
