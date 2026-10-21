@@ -1,0 +1,1900 @@
+{
+ "debug": true,
+ "dataset_id": "dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug",
+ "split_config": "configs/splits/dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug.yaml",
+ "econ_field": "gross_no_fees",
+ "baseline_a": {
+  "model_version": "v0-nimble3-8e927b9-calc904165e",
+  "run_info": {
+   "recheck": {
+    "valid": {
+     "checked": 50,
+     "bit_identical": 50,
+     "seed": 20261021
+    },
+    "test": {
+     "checked": 50,
+     "bit_identical": 50,
+     "seed": 20261021
+    }
+   },
+   "model_version": "v0-nimble3-8e927b9-calc904165e",
+   "splits": {
+    "valid": {
+     "rows_in_split": 5364,
+     "predictions": 5364,
+     "failed_rows_logged": 0
+    },
+    "test": {
+     "rows_in_split": 5827,
+     "predictions": 5827,
+     "failed_rows_logged": 0
+    }
+   },
+   "wall_seconds_first_to_last_write": 7600
+  }
+ },
+ "baseline_b": {
+  "mapping_file": "reports/phase3/baseline_b_mapping-dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug.json",
+  "method": "quantile bins (~20, ties kept together) + pool-adjacent-violators",
+  "unexpectedly_works": {
+   "valid": {
+    "auc_interval_excludes_0.5": false,
+    "rules_with_diff_to_all_excluding_zero_99": []
+   },
+   "test": {
+    "auc_interval_excludes_0.5": true,
+    "rules_with_diff_to_all_excluding_zero_99": [
+     "верхние 20 % по p"
+    ]
+   }
+  }
+ },
+ "honesty_check_random_p": {
+  "valid": {
+   "auc_interval_contains_0.5": true,
+   "rules_differing_from_all_signals": [],
+   "passed": true
+  },
+  "test": {
+   "auc_interval_contains_0.5": true,
+   "rules_differing_from_all_signals": [],
+   "passed": true
+  }
+ },
+ "models": {
+  "B": {
+   "valid": {
+    "header": {
+     "dataset_id": "dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug",
+     "split": "valid",
+     "debug": true,
+     "econ_field": "gross_no_fees",
+     "model_key": "B",
+     "model_label": "правило по decision.confidence, калибровка на train",
+     "split_config": "configs/splits/dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug.yaml",
+     "rows_without_prediction": 0,
+     "window": [
+      "2026-07-24T04:00:00Z",
+      "2026-09-04T13:00:00Z"
+     ],
+     "n_rows": 5364,
+     "n_groups": 1963,
+     "n_without_null": 5009,
+     "n_null": 355,
+     "by_source": {
+      "replay": 5364
+     },
+     "bootstrap": {
+      "unit": "group_id",
+      "B": 1000,
+      "seed": 20261021,
+      "interval": "percentile 2.5-97.5"
+     }
+    },
+    "classification": {
+     "accuracy_at_0.5": {
+      "value": 0.485726,
+      "ci95": [
+       0.472307,
+       0.49891
+      ]
+     },
+     "log_loss": {
+      "value": 0.694845,
+      "ci95": [
+       0.693844,
+       0.695856
+      ]
+     },
+     "brier": {
+      "value": 0.250848,
+      "ci95": [
+       0.250348,
+       0.251353
+      ]
+     },
+     "auc": {
+      "value": 0.500819,
+      "ci95": [
+       0.486048,
+       0.515712
+      ]
+     },
+     "base_rate_true": 0.485726,
+     "mean_p": 0.517612,
+     "n": 5009
+    },
+    "reliability": [
+     {
+      "bin": "[0.0, 0.1)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.1, 0.2)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.2, 0.3)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.3, 0.4)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.4, 0.5)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.5, 0.6)",
+      "n": 5009,
+      "mean_p": 0.517612,
+      "share_true": 0.485726
+     },
+     {
+      "bin": "[0.6, 0.7)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.7, 0.8)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.8, 0.9)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.9, 1.0]",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     }
+    ],
+    "economics": [
+     {
+      "rule": "все сигналы (порог 0)",
+      "passed": 5364,
+      "share_of_all": 1.0,
+      "groups": 1963,
+      "mean_r": {
+       "value": -0.106865,
+       "ci95": [
+        -0.131409,
+        -0.083522
+       ]
+      },
+      "sum_r": -573.225492,
+      "n_null_passed": 355
+     },
+     {
+      "rule": "p ≥ 0.50",
+      "passed": 5364,
+      "share_of_all": 1.0,
+      "groups": 1963,
+      "mean_r": {
+       "value": -0.106865,
+       "ci95": [
+        -0.131409,
+        -0.083522
+       ]
+      },
+      "sum_r": -573.225492,
+      "n_null_passed": 355,
+      "diff_vs_all": {
+       "value": 0.0,
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "ci99": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "rule": "p ≥ 0.55",
+      "passed": 0,
+      "share_of_all": 0.0,
+      "groups": 0,
+      "mean_r": {
+       "value": null,
+       "ci95": null
+      },
+      "sum_r": 0.0,
+      "n_null_passed": 0,
+      "diff_vs_all": {
+       "value": null,
+       "ci95": null,
+       "ci99": null
+      }
+     },
+     {
+      "rule": "p ≥ 0.60",
+      "passed": 0,
+      "share_of_all": 0.0,
+      "groups": 0,
+      "mean_r": {
+       "value": null,
+       "ci95": null
+      },
+      "sum_r": 0.0,
+      "n_null_passed": 0,
+      "diff_vs_all": {
+       "value": null,
+       "ci95": null,
+       "ci99": null
+      }
+     },
+     {
+      "rule": "p ≥ 0.65",
+      "passed": 0,
+      "share_of_all": 0.0,
+      "groups": 0,
+      "mean_r": {
+       "value": null,
+       "ci95": null
+      },
+      "sum_r": 0.0,
+      "n_null_passed": 0,
+      "diff_vs_all": {
+       "value": null,
+       "ci95": null,
+       "ci99": null
+      }
+     },
+     {
+      "rule": "p ≥ 0.70",
+      "passed": 0,
+      "share_of_all": 0.0,
+      "groups": 0,
+      "mean_r": {
+       "value": null,
+       "ci95": null
+      },
+      "sum_r": 0.0,
+      "n_null_passed": 0,
+      "diff_vs_all": {
+       "value": null,
+       "ci95": null,
+       "ci99": null
+      }
+     },
+     {
+      "rule": "верхние 20 % по p",
+      "passed": 1073,
+      "share_of_all": 0.200037,
+      "groups": 710,
+      "mean_r": {
+       "value": -0.088214,
+       "ci95": [
+        -0.14495,
+        -0.037408
+       ]
+      },
+      "sum_r": -94.653654,
+      "n_null_passed": 63,
+      "diff_vs_all": {
+       "value": 0.018651,
+       "ci95": [
+        -0.03517,
+        0.065192
+       ],
+       "ci99": [
+        -0.048414,
+        0.081947
+       ]
+      }
+     }
+    ],
+    "null_rows": {
+     "n": 355,
+     "mean_r": {
+      "value": -0.048426,
+      "ci95": [
+       -0.092265,
+       -0.00628
+      ]
+     },
+     "passed_by_rule": {
+      "все сигналы (порог 0)": 355,
+      "p ≥ 0.50": 355,
+      "p ≥ 0.55": 0,
+      "p ≥ 0.60": 0,
+      "p ≥ 0.65": 0,
+      "p ≥ 0.70": 0,
+      "верхние 20 % по p": 63
+     }
+    }
+   },
+   "test": {
+    "header": {
+     "dataset_id": "dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug",
+     "split": "test",
+     "debug": true,
+     "econ_field": "gross_no_fees",
+     "model_key": "B",
+     "model_label": "правило по decision.confidence, калибровка на train",
+     "split_config": "configs/splits/dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug.yaml",
+     "rows_without_prediction": 0,
+     "window": [
+      "2026-09-05T04:00:00Z",
+      "2026-10-19T12:45:00Z"
+     ],
+     "n_rows": 5827,
+     "n_groups": 2076,
+     "n_without_null": 5466,
+     "n_null": 361,
+     "by_source": {
+      "live": 40,
+      "replay": 5787
+     },
+     "bootstrap": {
+      "unit": "group_id",
+      "B": 1000,
+      "seed": 20261021,
+      "interval": "percentile 2.5-97.5"
+     }
+    },
+    "classification": {
+     "accuracy_at_0.5": {
+      "value": 0.524332,
+      "ci95": [
+       0.509874,
+       0.538449
+      ]
+     },
+     "log_loss": {
+      "value": 0.691618,
+      "ci95": [
+       0.690579,
+       0.692661
+      ]
+     },
+     "brier": {
+      "value": 0.249236,
+      "ci95": [
+       0.248717,
+       0.249757
+      ]
+     },
+     "auc": {
+      "value": 0.523408,
+      "ci95": [
+       0.508404,
+       0.53821
+      ]
+     },
+     "base_rate_true": 0.524332,
+     "mean_p": 0.517226,
+     "n": 5466
+    },
+    "reliability": [
+     {
+      "bin": "[0.0, 0.1)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.1, 0.2)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.2, 0.3)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.3, 0.4)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.4, 0.5)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.5, 0.6)",
+      "n": 5466,
+      "mean_p": 0.517226,
+      "share_true": 0.524332
+     },
+     {
+      "bin": "[0.6, 0.7)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.7, 0.8)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.8, 0.9)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.9, 1.0]",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     }
+    ],
+    "economics": [
+     {
+      "rule": "все сигналы (порог 0)",
+      "passed": 5827,
+      "share_of_all": 1.0,
+      "groups": 2076,
+      "mean_r": {
+       "value": -0.031334,
+       "ci95": [
+        -0.055732,
+        -0.007332
+       ]
+      },
+      "sum_r": -182.581654,
+      "n_null_passed": 361
+     },
+     {
+      "rule": "p ≥ 0.50",
+      "passed": 5827,
+      "share_of_all": 1.0,
+      "groups": 2076,
+      "mean_r": {
+       "value": -0.031334,
+       "ci95": [
+        -0.055732,
+        -0.007332
+       ]
+      },
+      "sum_r": -182.581654,
+      "n_null_passed": 361,
+      "diff_vs_all": {
+       "value": 0.0,
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "ci99": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "rule": "p ≥ 0.55",
+      "passed": 0,
+      "share_of_all": 0.0,
+      "groups": 0,
+      "mean_r": {
+       "value": null,
+       "ci95": null
+      },
+      "sum_r": 0.0,
+      "n_null_passed": 0,
+      "diff_vs_all": {
+       "value": null,
+       "ci95": null,
+       "ci99": null
+      }
+     },
+     {
+      "rule": "p ≥ 0.60",
+      "passed": 0,
+      "share_of_all": 0.0,
+      "groups": 0,
+      "mean_r": {
+       "value": null,
+       "ci95": null
+      },
+      "sum_r": 0.0,
+      "n_null_passed": 0,
+      "diff_vs_all": {
+       "value": null,
+       "ci95": null,
+       "ci99": null
+      }
+     },
+     {
+      "rule": "p ≥ 0.65",
+      "passed": 0,
+      "share_of_all": 0.0,
+      "groups": 0,
+      "mean_r": {
+       "value": null,
+       "ci95": null
+      },
+      "sum_r": 0.0,
+      "n_null_passed": 0,
+      "diff_vs_all": {
+       "value": null,
+       "ci95": null,
+       "ci99": null
+      }
+     },
+     {
+      "rule": "p ≥ 0.70",
+      "passed": 0,
+      "share_of_all": 0.0,
+      "groups": 0,
+      "mean_r": {
+       "value": null,
+       "ci95": null
+      },
+      "sum_r": 0.0,
+      "n_null_passed": 0,
+      "diff_vs_all": {
+       "value": null,
+       "ci95": null,
+       "ci99": null
+      }
+     },
+     {
+      "rule": "верхние 20 % по p",
+      "passed": 1166,
+      "share_of_all": 0.200103,
+      "groups": 747,
+      "mean_r": {
+       "value": 0.046883,
+       "ci95": [
+        -0.008968,
+        0.103443
+       ]
+      },
+      "sum_r": 54.665187,
+      "n_null_passed": 81,
+      "diff_vs_all": {
+       "value": 0.078216,
+       "ci95": [
+        0.031695,
+        0.127846
+       ],
+       "ci99": [
+        0.014032,
+        0.13975
+       ]
+      }
+     }
+    ],
+    "null_rows": {
+     "n": 361,
+     "mean_r": {
+      "value": -0.00112,
+      "ci95": [
+       -0.040865,
+       0.040015
+      ]
+     },
+     "passed_by_rule": {
+      "все сигналы (порог 0)": 361,
+      "p ≥ 0.50": 361,
+      "p ≥ 0.55": 0,
+      "p ≥ 0.60": 0,
+      "p ≥ 0.65": 0,
+      "p ≥ 0.70": 0,
+      "верхние 20 % по p": 81
+     }
+    }
+   }
+  },
+  "A": {
+   "valid": {
+    "header": {
+     "dataset_id": "dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug",
+     "split": "valid",
+     "debug": true,
+     "econ_field": "gross_no_fees",
+     "model_key": "A",
+     "model_label": "Nimble-v3 через trading-nimble:v0, model_version v0-nimble3-8e927b9-calc904165e",
+     "split_config": "configs/splits/dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug.yaml",
+     "rows_without_prediction": 0,
+     "window": [
+      "2026-07-24T04:00:00Z",
+      "2026-09-04T13:00:00Z"
+     ],
+     "n_rows": 5364,
+     "n_groups": 1963,
+     "n_without_null": 5009,
+     "n_null": 355,
+     "by_source": {
+      "replay": 5364
+     },
+     "bootstrap": {
+      "unit": "group_id",
+      "B": 1000,
+      "seed": 20261021,
+      "interval": "percentile 2.5-97.5"
+     }
+    },
+    "classification": {
+     "accuracy_at_0.5": {
+      "value": 0.490517,
+      "ci95": [
+       0.477756,
+       0.503754
+      ]
+     },
+     "log_loss": {
+      "value": 0.797885,
+      "ci95": [
+       0.785617,
+       0.809658
+      ]
+     },
+     "brier": {
+      "value": 0.293899,
+      "ci95": [
+       0.288532,
+       0.299021
+      ]
+     },
+     "auc": {
+      "value": 0.510668,
+      "ci95": [
+       0.496447,
+       0.527189
+      ]
+     },
+     "base_rate_true": 0.485726,
+     "mean_p": 0.677955,
+     "n": 5009
+    },
+    "reliability": [
+     {
+      "bin": "[0.0, 0.1)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.1, 0.2)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.2, 0.3)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.3, 0.4)",
+      "n": 12,
+      "mean_p": 0.377793,
+      "share_true": 0.583333
+     },
+     {
+      "bin": "[0.4, 0.5)",
+      "n": 102,
+      "mean_p": 0.474738,
+      "share_true": 0.372549
+     },
+     {
+      "bin": "[0.5, 0.6)",
+      "n": 899,
+      "mean_p": 0.563204,
+      "share_true": 0.490545
+     },
+     {
+      "bin": "[0.6, 0.7)",
+      "n": 2107,
+      "mean_p": 0.648218,
+      "share_true": 0.476032
+     },
+     {
+      "bin": "[0.7, 0.8)",
+      "n": 1207,
+      "mean_p": 0.746738,
+      "share_true": 0.496272
+     },
+     {
+      "bin": "[0.8, 0.9)",
+      "n": 673,
+      "mean_p": 0.834082,
+      "share_true": 0.506686
+     },
+     {
+      "bin": "[0.9, 1.0]",
+      "n": 9,
+      "mean_p": 0.906097,
+      "share_true": 0.444444
+     }
+    ],
+    "economics": [
+     {
+      "rule": "все сигналы (порог 0)",
+      "passed": 5364,
+      "share_of_all": 1.0,
+      "groups": 1963,
+      "mean_r": {
+       "value": -0.106865,
+       "ci95": [
+        -0.131409,
+        -0.083522
+       ]
+      },
+      "sum_r": -573.225492,
+      "n_null_passed": 355
+     },
+     {
+      "rule": "p ≥ 0.50",
+      "passed": 5234,
+      "share_of_all": 0.975764,
+      "groups": 1949,
+      "mean_r": {
+       "value": -0.102726,
+       "ci95": [
+        -0.126916,
+        -0.079612
+       ]
+      },
+      "sum_r": -537.668643,
+      "n_null_passed": 339,
+      "diff_vs_all": {
+       "value": 0.004139,
+       "ci95": [
+        0.000574,
+        0.008015
+       ],
+       "ci99": [
+        -0.000714,
+        0.009443
+       ]
+      }
+     },
+     {
+      "rule": "p ≥ 0.55",
+      "passed": 4941,
+      "share_of_all": 0.921141,
+      "groups": 1899,
+      "mean_r": {
+       "value": -0.102673,
+       "ci95": [
+        -0.127857,
+        -0.077915
+       ]
+      },
+      "sum_r": -507.308896,
+      "n_null_passed": 322,
+      "diff_vs_all": {
+       "value": 0.004192,
+       "ci95": [
+        -0.002671,
+        0.010936
+       ],
+       "ci99": [
+        -0.00452,
+        0.012742
+       ]
+      }
+     },
+     {
+      "rule": "p ≥ 0.60",
+      "passed": 4270,
+      "share_of_all": 0.796048,
+      "groups": 1793,
+      "mean_r": {
+       "value": -0.104488,
+       "ci95": [
+        -0.131228,
+        -0.078393
+       ]
+      },
+      "sum_r": -446.164514,
+      "n_null_passed": 274,
+      "diff_vs_all": {
+       "value": 0.002377,
+       "ci95": [
+        -0.009663,
+        0.014288
+       ],
+       "ci99": [
+        -0.01289,
+        0.018861
+       ]
+      }
+     },
+     {
+      "rule": "p ≥ 0.65",
+      "passed": 3052,
+      "share_of_all": 0.568978,
+      "groups": 1459,
+      "mean_r": {
+       "value": -0.100459,
+       "ci95": [
+        -0.133354,
+        -0.066266
+       ]
+      },
+      "sum_r": -306.601669,
+      "n_null_passed": 180,
+      "diff_vs_all": {
+       "value": 0.006406,
+       "ci95": [
+        -0.015502,
+        0.027781
+       ],
+       "ci99": [
+        -0.023739,
+        0.034932
+       ]
+      }
+     },
+     {
+      "rule": "p ≥ 0.70",
+      "passed": 1993,
+      "share_of_all": 0.371551,
+      "groups": 1017,
+      "mean_r": {
+       "value": -0.079163,
+       "ci95": [
+        -0.119162,
+        -0.035002
+       ]
+      },
+      "sum_r": -157.771392,
+      "n_null_passed": 104,
+      "diff_vs_all": {
+       "value": 0.027703,
+       "ci95": [
+        -0.00331,
+        0.062756
+       ],
+       "ci99": [
+        -0.012174,
+        0.071487
+       ]
+      }
+     },
+     {
+      "rule": "верхние 20 % по p",
+      "passed": 1073,
+      "share_of_all": 0.200037,
+      "groups": 592,
+      "mean_r": {
+       "value": -0.076728,
+       "ci95": [
+        -0.125088,
+        -0.021756
+       ]
+      },
+      "sum_r": -82.328874,
+      "n_null_passed": 53,
+      "diff_vs_all": {
+       "value": 0.030138,
+       "ci95": [
+        -0.014161,
+        0.079022
+       ],
+       "ci99": [
+        -0.0258,
+        0.092498
+       ]
+      }
+     }
+    ],
+    "null_rows": {
+     "n": 355,
+     "mean_r": {
+      "value": -0.048426,
+      "ci95": [
+       -0.092265,
+       -0.00628
+      ]
+     },
+     "passed_by_rule": {
+      "все сигналы (порог 0)": 355,
+      "p ≥ 0.50": 339,
+      "p ≥ 0.55": 322,
+      "p ≥ 0.60": 274,
+      "p ≥ 0.65": 180,
+      "p ≥ 0.70": 104,
+      "верхние 20 % по p": 53
+     }
+    }
+   },
+   "test": {
+    "header": {
+     "dataset_id": "dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug",
+     "split": "test",
+     "debug": true,
+     "econ_field": "gross_no_fees",
+     "model_key": "A",
+     "model_label": "Nimble-v3 через trading-nimble:v0, model_version v0-nimble3-8e927b9-calc904165e",
+     "split_config": "configs/splits/dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug.yaml",
+     "rows_without_prediction": 0,
+     "window": [
+      "2026-09-05T04:00:00Z",
+      "2026-10-19T12:45:00Z"
+     ],
+     "n_rows": 5827,
+     "n_groups": 2076,
+     "n_without_null": 5466,
+     "n_null": 361,
+     "by_source": {
+      "live": 40,
+      "replay": 5787
+     },
+     "bootstrap": {
+      "unit": "group_id",
+      "B": 1000,
+      "seed": 20261021,
+      "interval": "percentile 2.5-97.5"
+     }
+    },
+    "classification": {
+     "accuracy_at_0.5": {
+      "value": 0.523966,
+      "ci95": [
+       0.510218,
+       0.537925
+      ]
+     },
+     "log_loss": {
+      "value": 0.773089,
+      "ci95": [
+       0.760799,
+       0.786072
+      ]
+     },
+     "brier": {
+      "value": 0.282429,
+      "ci95": [
+       0.276973,
+       0.288048
+      ]
+     },
+     "auc": {
+      "value": 0.499046,
+      "ci95": [
+       0.484071,
+       0.515762
+      ]
+     },
+     "base_rate_true": 0.524332,
+     "mean_p": 0.680599,
+     "n": 5466
+    },
+    "reliability": [
+     {
+      "bin": "[0.0, 0.1)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.1, 0.2)",
+      "n": 0,
+      "mean_p": null,
+      "share_true": null
+     },
+     {
+      "bin": "[0.2, 0.3)",
+      "n": 1,
+      "mean_p": 0.298595,
+      "share_true": 1.0
+     },
+     {
+      "bin": "[0.3, 0.4)",
+      "n": 11,
+      "mean_p": 0.367077,
+      "share_true": 0.454545
+     },
+     {
+      "bin": "[0.4, 0.5)",
+      "n": 104,
+      "mean_p": 0.466306,
+      "share_true": 0.509615
+     },
+     {
+      "bin": "[0.5, 0.6)",
+      "n": 860,
+      "mean_p": 0.565183,
+      "share_true": 0.5
+     },
+     {
+      "bin": "[0.6, 0.7)",
+      "n": 2423,
+      "mean_p": 0.651674,
+      "share_true": 0.53116
+     },
+     {
+      "bin": "[0.7, 0.8)",
+      "n": 1390,
+      "mean_p": 0.745771,
+      "share_true": 0.546763
+     },
+     {
+      "bin": "[0.8, 0.9)",
+      "n": 662,
+      "mean_p": 0.833827,
+      "share_true": 0.483384
+     },
+     {
+      "bin": "[0.9, 1.0]",
+      "n": 15,
+      "mean_p": 0.909705,
+      "share_true": 0.666667
+     }
+    ],
+    "economics": [
+     {
+      "rule": "все сигналы (порог 0)",
+      "passed": 5827,
+      "share_of_all": 1.0,
+      "groups": 2076,
+      "mean_r": {
+       "value": -0.031334,
+       "ci95": [
+        -0.055732,
+        -0.007332
+       ]
+      },
+      "sum_r": -182.581654,
+      "n_null_passed": 361
+     },
+     {
+      "rule": "p ≥ 0.50",
+      "passed": 5700,
+      "share_of_all": 0.978205,
+      "groups": 2066,
+      "mean_r": {
+       "value": -0.031049,
+       "ci95": [
+        -0.05599,
+        -0.005814
+       ]
+      },
+      "sum_r": -176.978227,
+      "n_null_passed": 350,
+      "diff_vs_all": {
+       "value": 0.000285,
+       "ci95": [
+        -0.003725,
+        0.003643
+       ],
+       "ci99": [
+        -0.004901,
+        0.004843
+       ]
+      }
+     },
+     {
+      "rule": "p ≥ 0.55",
+      "passed": 5446,
+      "share_of_all": 0.934615,
+      "groups": 2034,
+      "mean_r": {
+       "value": -0.026969,
+       "ci95": [
+        -0.052384,
+        -0.001019
+       ]
+      },
+      "sum_r": -146.875615,
+      "n_null_passed": 333,
+      "diff_vs_all": {
+       "value": 0.004364,
+       "ci95": [
+        -0.002062,
+        0.010371
+       ],
+       "ci99": [
+        -0.004098,
+        0.013298
+       ]
+      }
+     },
+     {
+      "rule": "p ≥ 0.60",
+      "passed": 4766,
+      "share_of_all": 0.817917,
+      "groups": 1924,
+      "mean_r": {
+       "value": -0.024145,
+       "ci95": [
+        -0.051505,
+        0.003229
+       ]
+      },
+      "sum_r": -115.072801,
+      "n_null_passed": 276,
+      "diff_vs_all": {
+       "value": 0.007189,
+       "ci95": [
+        -0.004829,
+        0.018645
+       ],
+       "ci99": [
+        -0.008241,
+        0.021772
+       ]
+      }
+     },
+     {
+      "rule": "p ≥ 0.65",
+      "passed": 3508,
+      "share_of_all": 0.602025,
+      "groups": 1636,
+      "mean_r": {
+       "value": -0.034635,
+       "ci95": [
+        -0.064268,
+        -0.005208
+       ]
+      },
+      "sum_r": -121.498356,
+      "n_null_passed": 187,
+      "diff_vs_all": {
+       "value": -0.003301,
+       "ci95": [
+        -0.02405,
+        0.017796
+       ],
+       "ci99": [
+        -0.030511,
+        0.022312
+       ]
+      }
+     },
+     {
+      "rule": "p ≥ 0.70",
+      "passed": 2176,
+      "share_of_all": 0.373434,
+      "groups": 1123,
+      "mean_r": {
+       "value": -0.028679,
+       "ci95": [
+        -0.067348,
+        0.009083
+       ]
+      },
+      "sum_r": -62.404654,
+      "n_null_passed": 109,
+      "diff_vs_all": {
+       "value": 0.002655,
+       "ci95": [
+        -0.028159,
+        0.032779
+       ],
+       "ci99": [
+        -0.037898,
+        0.04462
+       ]
+      }
+     },
+     {
+      "rule": "верхние 20 % по p",
+      "passed": 1166,
+      "share_of_all": 0.200103,
+      "groups": 670,
+      "mean_r": {
+       "value": -0.062845,
+       "ci95": [
+        -0.118866,
+        -0.009135
+       ]
+      },
+      "sum_r": -73.277097,
+      "n_null_passed": 60,
+      "diff_vs_all": {
+       "value": -0.031511,
+       "ci95": [
+        -0.08756,
+        0.013474
+       ],
+       "ci99": [
+        -0.095762,
+        0.029633
+       ]
+      }
+     }
+    ],
+    "null_rows": {
+     "n": 361,
+     "mean_r": {
+      "value": -0.00112,
+      "ci95": [
+       -0.040865,
+       0.040015
+      ]
+     },
+     "passed_by_rule": {
+      "все сигналы (порог 0)": 361,
+      "p ≥ 0.50": 350,
+      "p ≥ 0.55": 333,
+      "p ≥ 0.60": 276,
+      "p ≥ 0.65": 187,
+      "p ≥ 0.70": 109,
+      "верхние 20 % по p": 60
+     }
+    }
+   }
+  },
+  "R": {
+   "valid": {
+    "header": {
+     "dataset_id": "dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug",
+     "split": "valid",
+     "debug": true,
+     "econ_field": "gross_no_fees",
+     "model_key": "R",
+     "model_label": "равномерная случайная p (seed 20261021)",
+     "split_config": "configs/splits/dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug.yaml",
+     "rows_without_prediction": 0,
+     "window": [
+      "2026-07-24T04:00:00Z",
+      "2026-09-04T13:00:00Z"
+     ],
+     "n_rows": 5364,
+     "n_groups": 1963,
+     "n_without_null": 5009,
+     "n_null": 355,
+     "by_source": {
+      "replay": 5364
+     },
+     "bootstrap": {
+      "unit": "group_id",
+      "B": 1000,
+      "seed": 20261021,
+      "interval": "percentile 2.5-97.5"
+     }
+    },
+    "classification": {
+     "accuracy_at_0.5": {
+      "value": 0.489918,
+      "ci95": [
+       0.476951,
+       0.503709
+      ]
+     },
+     "log_loss": {
+      "value": 1.012761,
+      "ci95": [
+       0.987292,
+       1.039894
+      ]
+     },
+     "brier": {
+      "value": 0.338779,
+      "ci95": [
+       0.330752,
+       0.346648
+      ]
+     },
+     "auc": {
+      "value": 0.487546,
+      "ci95": [
+       0.471702,
+       0.50396
+      ]
+     },
+     "base_rate_true": 0.485726,
+     "mean_p": 0.495627,
+     "n": 5009
+    },
+    "reliability": [
+     {
+      "bin": "[0.0, 0.1)",
+      "n": 503,
+      "mean_p": 0.049056,
+      "share_true": 0.497018
+     },
+     {
+      "bin": "[0.1, 0.2)",
+      "n": 520,
+      "mean_p": 0.149437,
+      "share_true": 0.532692
+     },
+     {
+      "bin": "[0.2, 0.3)",
+      "n": 499,
+      "mean_p": 0.25227,
+      "share_true": 0.486974
+     },
+     {
+      "bin": "[0.3, 0.4)",
+      "n": 508,
+      "mean_p": 0.35111,
+      "share_true": 0.496063
+     },
+     {
+      "bin": "[0.4, 0.5)",
+      "n": 509,
+      "mean_p": 0.449153,
+      "share_true": 0.465619
+     },
+     {
+      "bin": "[0.5, 0.6)",
+      "n": 501,
+      "mean_p": 0.550167,
+      "share_true": 0.457086
+     },
+     {
+      "bin": "[0.6, 0.7)",
+      "n": 505,
+      "mean_p": 0.65059,
+      "share_true": 0.457426
+     },
+     {
+      "bin": "[0.7, 0.8)",
+      "n": 500,
+      "mean_p": 0.74982,
+      "share_true": 0.486
+     },
+     {
+      "bin": "[0.8, 0.9)",
+      "n": 478,
+      "mean_p": 0.851745,
+      "share_true": 0.506276
+     },
+     {
+      "bin": "[0.9, 1.0]",
+      "n": 486,
+      "mean_p": 0.94881,
+      "share_true": 0.471193
+     }
+    ],
+    "economics": [
+     {
+      "rule": "все сигналы (порог 0)",
+      "passed": 5364,
+      "share_of_all": 1.0,
+      "groups": 1963,
+      "mean_r": {
+       "value": -0.106865,
+       "ci95": [
+        -0.131409,
+        -0.083522
+       ]
+      },
+      "sum_r": -573.225492,
+      "n_null_passed": 355
+     },
+     {
+      "rule": "p ≥ 0.50",
+      "passed": 2638,
+      "share_of_all": 0.491797,
+      "groups": 1499,
+      "mean_r": {
+       "value": -0.126935,
+       "ci95": [
+        -0.161965,
+        -0.092992
+       ]
+      },
+      "sum_r": -334.855102,
+      "n_null_passed": 168,
+      "diff_vs_all": {
+       "value": -0.02007,
+       "ci95": [
+        -0.044779,
+        0.004749
+       ],
+       "ci99": [
+        -0.050534,
+        0.012641
+       ]
+      }
+     },
+     {
+      "rule": "p ≥ 0.55",
+      "passed": 2376,
+      "share_of_all": 0.442953,
+      "groups": 1412,
+      "mean_r": {
+       "value": -0.118638,
+       "ci95": [
+        -0.153614,
+        -0.081873
+       ]
+      },
+      "sum_r": -281.883783,
+      "n_null_passed": 153,
+      "diff_vs_all": {
+       "value": -0.011773,
+       "ci95": [
+        -0.038786,
+        0.015591
+       ],
+       "ci99": [
+        -0.046614,
+        0.023714
+       ]
+      }
+     },
+     {
+      "rule": "p ≥ 0.60",
+      "passed": 2103,
+      "share_of_all": 0.392058,
+      "groups": 1309,
+      "mean_r": {
+       "value": -0.114914,
+       "ci95": [
+        -0.152835,
+        -0.075853
+       ]
+      },
+      "sum_r": -241.663539,
+      "n_null_passed": 134,
+      "diff_vs_all": {
+       "value": -0.008048,
+       "ci95": [
+        -0.038133,
+        0.022041
+       ],
+       "ci99": [
+        -0.044388,
+        0.035305
+       ]
+      }
+     },
+     {
+      "rule": "p ≥ 0.65",
+      "passed": 1854,
+      "share_of_all": 0.345638,
+      "groups": 1216,
+      "mean_r": {
+       "value": -0.112107,
+       "ci95": [
+        -0.152131,
+        -0.072626
+       ]
+      },
+      "sum_r": -207.846533,
+      "n_null_passed": 120,
+      "diff_vs_all": {
+       "value": -0.005242,
+       "ci95": [
+        -0.037927,
+        0.026687
+       ],
+       "ci99": [
+        -0.046241,
+        0.043542
+       ]
+      }
+     },
+     {
+      "rule": "p ≥ 0.70",
+      "passed": 1565,
+      "share_of_all": 0.29176,
+      "groups": 1100,
+      "mean_r": {
+       "value": -0.09736,
+       "ci95": [
+        -0.140891,
+        -0.054066
+       ]
+      },
+      "sum_r": -152.368186,
+      "n_null_passed": 101,
+      "diff_vs_all": {
+       "value": 0.009505,
+       "ci95": [
+        -0.026917,
+        0.045627
+       ],
+       "ci99": [
+        -0.040203,
+        0.060279
+       ]
+      }
+     },
+     {
+      "rule": "верхние 20 % по p",
+      "passed": 1073,
+      "share_of_all": 0.200037,
+      "groups": 856,
+      "mean_r": {
+       "value": -0.094112,
+       "ci95": [
+        -0.15155,
+        -0.039233
+       ]
+      },
+      "sum_r": -100.982407,
+      "n_null_passed": 70,
+      "diff_vs_all": {
+       "value": 0.012753,
+       "ci95": [
+        -0.039619,
+        0.058331
+       ],
+       "ci99": [
+        -0.055715,
+        0.080607
+       ]
+      }
+     }
+    ],
+    "null_rows": {
+     "n": 355,
+     "mean_r": {
+      "value": -0.048426,
+      "ci95": [
+       -0.092265,
+       -0.00628
+      ]
+     },
+     "passed_by_rule": {
+      "все сигналы (порог 0)": 355,
+      "p ≥ 0.50": 168,
+      "p ≥ 0.55": 153,
+      "p ≥ 0.60": 134,
+      "p ≥ 0.65": 120,
+      "p ≥ 0.70": 101,
+      "верхние 20 % по p": 70
+     }
+    }
+   },
+   "test": {
+    "header": {
+     "dataset_id": "dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug",
+     "split": "test",
+     "debug": true,
+     "econ_field": "gross_no_fees",
+     "model_key": "R",
+     "model_label": "равномерная случайная p (seed 20261022)",
+     "split_config": "configs/splits/dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug.yaml",
+     "rows_without_prediction": 0,
+     "window": [
+      "2026-09-05T04:00:00Z",
+      "2026-10-19T12:45:00Z"
+     ],
+     "n_rows": 5827,
+     "n_groups": 2076,
+     "n_without_null": 5466,
+     "n_null": 361,
+     "by_source": {
+      "live": 40,
+      "replay": 5787
+     },
+     "bootstrap": {
+      "unit": "group_id",
+      "B": 1000,
+      "seed": 20261021,
+      "interval": "percentile 2.5-97.5"
+     }
+    },
+    "classification": {
+     "accuracy_at_0.5": {
+      "value": 0.50311,
+      "ci95": [
+       0.490131,
+       0.515612
+      ]
+     },
+     "log_loss": {
+      "value": 1.028223,
+      "ci95": [
+       0.999686,
+       1.055401
+      ]
+     },
+     "brier": {
+      "value": 0.337866,
+      "ci95": [
+       0.329593,
+       0.345949
+      ]
+     },
+     "auc": {
+      "value": 0.49231,
+      "ci95": [
+       0.47675,
+       0.508452
+      ]
+     },
+     "base_rate_true": 0.524332,
+     "mean_p": 0.50014,
+     "n": 5466
+    },
+    "reliability": [
+     {
+      "bin": "[0.0, 0.1)",
+      "n": 571,
+      "mean_p": 0.049067,
+      "share_true": 0.576182
+     },
+     {
+      "bin": "[0.1, 0.2)",
+      "n": 534,
+      "mean_p": 0.152889,
+      "share_true": 0.494382
+     },
+     {
+      "bin": "[0.2, 0.3)",
+      "n": 561,
+      "mean_p": 0.251519,
+      "share_true": 0.529412
+     },
+     {
+      "bin": "[0.3, 0.4)",
+      "n": 520,
+      "mean_p": 0.351497,
+      "share_true": 0.5
+     },
+     {
+      "bin": "[0.4, 0.5)",
+      "n": 552,
+      "mean_p": 0.449743,
+      "share_true": 0.501812
+     },
+     {
+      "bin": "[0.5, 0.6)",
+      "n": 519,
+      "mean_p": 0.551474,
+      "share_true": 0.543353
+     },
+     {
+      "bin": "[0.6, 0.7)",
+      "n": 559,
+      "mean_p": 0.649711,
+      "share_true": 0.545617
+     },
+     {
+      "bin": "[0.7, 0.8)",
+      "n": 544,
+      "mean_p": 0.750616,
+      "share_true": 0.544118
+     },
+     {
+      "bin": "[0.8, 0.9)",
+      "n": 557,
+      "mean_p": 0.848853,
+      "share_true": 0.51526
+     },
+     {
+      "bin": "[0.9, 1.0]",
+      "n": 549,
+      "mean_p": 0.949755,
+      "share_true": 0.489982
+     }
+    ],
+    "economics": [
+     {
+      "rule": "все сигналы (порог 0)",
+      "passed": 5827,
+      "share_of_all": 1.0,
+      "groups": 2076,
+      "mean_r": {
+       "value": -0.031334,
+       "ci95": [
+        -0.055732,
+        -0.007332
+       ]
+      },
+      "sum_r": -182.581654,
+      "n_null_passed": 361
+     },
+     {
+      "rule": "p ≥ 0.50",
+      "passed": 2925,
+      "share_of_all": 0.501974,
+      "groups": 1631,
+      "mean_r": {
+       "value": -0.030245,
+       "ci95": [
+        -0.064419,
+        0.004427
+       ]
+      },
+      "sum_r": -88.465931,
+      "n_null_passed": 197,
+      "diff_vs_all": {
+       "value": 0.001089,
+       "ci95": [
+        -0.023359,
+        0.024135
+       ],
+       "ci99": [
+        -0.030557,
+        0.0334
+       ]
+      }
+     },
+     {
+      "rule": "p ≥ 0.55",
+      "passed": 2652,
+      "share_of_all": 0.455123,
+      "groups": 1549,
+      "mean_r": {
+       "value": -0.030224,
+       "ci95": [
+        -0.066136,
+        0.007468
+       ]
+      },
+      "sum_r": -80.15445,
+      "n_null_passed": 175,
+      "diff_vs_all": {
+       "value": 0.00111,
+       "ci95": [
+        -0.026477,
+        0.026787
+       ],
+       "ci99": [
+        -0.030908,
+        0.036195
+       ]
+      }
+     },
+     {
+      "rule": "p ≥ 0.60",
+      "passed": 2360,
+      "share_of_all": 0.405011,
+      "groups": 1466,
+      "mean_r": {
+       "value": -0.03521,
+       "ci95": [
+        -0.075395,
+        0.002457
+       ]
+      },
+      "sum_r": -83.096566,
+      "n_null_passed": 151,
+      "diff_vs_all": {
+       "value": -0.003877,
+       "ci95": [
+        -0.034246,
+        0.025711
+       ],
+       "ci99": [
+        -0.040515,
+        0.032504
+       ]
+      }
+     },
+     {
+      "rule": "p ≥ 0.65",
+      "passed": 2070,
+      "share_of_all": 0.355243,
+      "groups": 1371,
+      "mean_r": {
+       "value": -0.039198,
+       "ci95": [
+        -0.081819,
+        0.00199
+       ]
+      },
+      "sum_r": -81.139724,
+      "n_null_passed": 134,
+      "diff_vs_all": {
+       "value": -0.007864,
+       "ci95": [
+        -0.039707,
+        0.022629
+       ],
+       "ci99": [
+        -0.050147,
+        0.036385
+       ]
+      }
+     },
+     {
+      "rule": "p ≥ 0.70",
+      "passed": 1767,
+      "share_of_all": 0.303244,
+      "groups": 1235,
+      "mean_r": {
+       "value": -0.053961,
+       "ci95": [
+        -0.098314,
+        -0.012278
+       ]
+      },
+      "sum_r": -95.348895,
+      "n_null_passed": 117,
+      "diff_vs_all": {
+       "value": -0.022627,
+       "ci95": [
+        -0.061857,
+        0.0122
+       ],
+       "ci99": [
+        -0.070852,
+        0.020732
+       ]
+      }
+     },
+     {
+      "rule": "верхние 20 % по p",
+      "passed": 1166,
+      "share_of_all": 0.200103,
+      "groups": 912,
+      "mean_r": {
+       "value": -0.084887,
+       "ci95": [
+        -0.140733,
+        -0.033511
+       ]
+      },
+      "sum_r": -98.978275,
+      "n_null_passed": 76,
+      "diff_vs_all": {
+       "value": -0.053553,
+       "ci95": [
+        -0.104827,
+        -0.005659
+       ],
+       "ci99": [
+        -0.118692,
+        0.006117
+       ]
+      }
+     }
+    ],
+    "null_rows": {
+     "n": 361,
+     "mean_r": {
+      "value": -0.00112,
+      "ci95": [
+       -0.040865,
+       0.040015
+      ]
+     },
+     "passed_by_rule": {
+      "все сигналы (порог 0)": 361,
+      "p ≥ 0.50": 197,
+      "p ≥ 0.55": 175,
+      "p ≥ 0.60": 151,
+      "p ≥ 0.65": 134,
+      "p ≥ 0.70": 117,
+      "верхние 20 % по p": 76
+     }
+    }
+   }
+  }
+ }
+}
