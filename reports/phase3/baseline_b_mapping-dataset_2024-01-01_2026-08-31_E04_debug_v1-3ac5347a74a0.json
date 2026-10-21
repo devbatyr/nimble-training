@@ -1,0 +1,25 @@
+{
+ "method": "quantile bins (~20, ties kept together) + pool-adjacent-violators",
+ "n_train_rows": 18785,
+ "n_true": 9454,
+ "confidence_range_in_train": [
+  77.8,
+  100.0
+ ],
+ "blocks": [
+  {
+   "x_min": 77.8,
+   "x_max": 78.6,
+   "p": 0.49947201689545934,
+   "n": 947,
+   "n_true": 473
+  },
+  {
+   "x_min": 78.7,
+   "x_max": 100.0,
+   "p": 0.5034757259782486,
+   "n": 17838,
+   "n_true": 8981
+  }
+ ]
+}
