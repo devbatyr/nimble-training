@@ -1,0 +1,12 @@
+# Thin proxy in front of Ollama (Phase 6 groundwork). TEST configuration: port 8775, experimental model, never 8765.
+model_name: "trading-nimble-exp:v3-proxy"      # name the client sends; the release name (trading-nimble:vN) is set at release time
+ollama_url: "http://localhost:11434"
+ollama_model: "trading-nimble-exp:v3-q8"
+version_prefix: "v3exp"
+host: "0.0.0.0"
+port: 8775
+calibration_path: calibration/trading-nimble-exp-v3-proxy.json
+max_text_bytes: 65536
+request_timeout_s: 60
+health_timeout_s: 3
+keep_alive: null          # null: Ollama default

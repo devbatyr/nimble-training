@@ -1,0 +1,14 @@
+[Unit]
+Description=trading-nimble proxy in front of Ollama (POST /v1/systemone). NOT ENABLED: prepared in Phase 6 groundwork
+After=network-online.target ollama.service
+
+[Service]
+WorkingDirectory=%h/workspace/repos/nimble-training
+ExecStart=%h/workspace/repos/nimble-training/.venv/bin/python -m nimble_training.proxy configs/proxy.yaml
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

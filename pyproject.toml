@@ -18,11 +18,11 @@ dependencies = [
     "fastapi>=0.154.0",
     "uvicorn[standard]>=0.54.0",
     "numpy>=2.5.4",
+    "httpx>=0.28.1",
 ]
 
 [dependency-groups]
 dev = [
-    "httpx>=0.28.1",
     "pytest",
 ]
 

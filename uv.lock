@@ -380,6 +380,7 @@ dependencies = [
     { name = "causal-conv1d" },
     { name = "fastapi" },
     { name = "flash-linear-attention" },
+    { name = "httpx" },
     { name = "huggingface-hub" },
     { name = "numpy" },
     { name = "peft" },
@@ -393,7 +394,6 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "httpx" },
     { name = "pytest" },
 ]
 
@@ -404,6 +404,7 @@ requires-dist = [
     { name = "causal-conv1d", url = "https://github.com/Dao-AILab/causal-conv1d/releases/download/v1.7.0/causal_conv1d-1.7.0+cu12torch2.8cxx11abiTRUE-cp312-cp312-linux_x86_64.whl" },
     { name = "fastapi", specifier = ">=0.154.0" },
     { name = "flash-linear-attention", specifier = "==0.5.2" },
+    { name = "httpx", specifier = ">=0.28.1" },
     { name = "huggingface-hub" },
     { name = "numpy", specifier = ">=2.5.4" },
     { name = "peft", specifier = "==0.21.0" },
@@ -416,10 +417,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-dev = [
-    { name = "httpx", specifier = ">=0.28.1" },
-    { name = "pytest" },
-]
+dev = [{ name = "pytest" }]
 
 [[package]]
 name = "ninja"

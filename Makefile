@@ -1,4 +1,4 @@
-.PHONY: setup test install-service data tokenizer data-test baselines metrics-test smoke-train train-test
+.PHONY: setup test install-service data tokenizer data-test baselines metrics-test smoke-train train-test release-candidate proxy-test
 
 setup:
 	git submodule update --init
@@ -51,3 +51,13 @@ smoke-train:
 
 train-test:  # CPU tests of the training package (torch + peft: run on the GPU server)
 	CUDA_VISIBLE_DEVICES= uv run pytest -q tests/test_train.py
+
+# Release candidate (Phase 6 groundwork): adapter -> merged bf16 -> GGUF Q8_0 -> decision metadata -> `ollama create trading-nimble-exp:<TAG>`. On the GPU server.
+# make release-candidate ADAPTER=runs/<id>/adapter-last TAG=v3-q8        (files in models/release/<TAG>/, report release_report.json)
+# without make: uv run python scripts/release_candidate.py --adapter <dir> --tag <tag>
+release-candidate:
+	@test -n "$(ADAPTER)" -a -n "$(TAG)" || (echo "usage: make release-candidate ADAPTER=<adapter dir> TAG=<exp tag>"; exit 2)
+	PYTHONPATH=. uv run python scripts/release_candidate.py --adapter $(ADAPTER) --tag $(TAG)
+
+proxy-test:  # proxy tests on a mock Ollama (no GPU)
+	PYTHONPATH=. uv run pytest -q tests/test_proxy.py
