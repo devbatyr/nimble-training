@@ -166,7 +166,8 @@ def test_training_step_updates_only_lora_and_loss_falls():
 
 
 def tokenizer():
-    path = REPO_ROOT / "models" / "tokenizer"
+    paths_file = REPO_ROOT / "models" / "hf" / "paths.json"
+    path = Path(json.loads(paths_file.read_text())["base"]) if paths_file.exists() else REPO_ROOT / "models" / "tokenizer"
     if not path.exists():
         pytest.skip("tokenizer files not downloaded (make tokenizer)")
     from transformers import AutoTokenizer
