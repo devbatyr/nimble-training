@@ -46,7 +46,7 @@ smoke-train:
 	 test -n "$$DIR" || (echo "no processed examples for $$ID: run make data"; exit 2); DSID=$$(basename $$DIR); \
 	 PRED=$$(ls data/predictions/$$DSID/*/valid.jsonl 2>/dev/null | head -1); \
 	 scripts/gpu_exclusive.sh --stop-ollama --stop-server -- uv run python -m nimble_training.train --dataset-id $$DSID --precision nf4 \
-	   --train-n 400 --valid-n 300 --max-steps 80 --warmup-steps 8 $(if $(DEBUG),--debug,) --run-id smoke-nf4-$$(date +%Y%m%d-%H%M%S) \
+	   --train-n 400 --include-longest --valid-n 300 --max-steps 80 --warmup-steps 8 $(if $(DEBUG),--debug,) --run-id smoke-nf4-$$(date +%Y%m%d-%H%M%S) \
 	   $${PRED:+--baseline-predictions $$PRED} --reason "make smoke-train"
 
 train-test:  # CPU tests of the training package (torch + peft: run on the GPU server)

@@ -36,6 +36,7 @@ def parse_args(argv=None):
     p.add_argument("--dataset-id", required=True, help="directory name under data/processed/ (with -debug for the debug file)")
     p.add_argument("--precision", choices=("bf16", "nf4"), default="nf4")
     p.add_argument("--train-n", type=int, default=0, help="seeded random subset of train examples (0 = all)")
+    p.add_argument("--include-longest", action="store_true", help="the longest train example is always in the --train-n sample")
     p.add_argument("--valid-n", type=int, default=0, help="seeded random subset of valid examples (0 = all)")
     p.add_argument("--max-steps", type=int, default=80)
     p.add_argument("--warmup-steps", type=int, default=8)
@@ -174,7 +175,7 @@ def train(args):
     train_all, valid_all = data.load_examples(files["train"]), data.load_examples(files["valid"])
     keep = [e for e in train_all if len(e["input_ids"]) <= args.max_length]
     dropped_long = len(train_all) - len(keep)
-    train_ex, valid_ex = data.select(keep, args.train_n, args.seed), data.select(valid_all, args.valid_n, args.seed)
+    train_ex, valid_ex = data.select(keep, args.train_n, args.seed, args.include_longest), data.select(valid_all, args.valid_n, args.seed)
     run_id = args.run_id or time.strftime("%Y%m%d-%H%M%S") + f"-{args.precision}" + ("-debug" if args.debug else "")
     out = args.runs_dir / run_id
     if out.exists() and any(out.iterdir()):

@@ -29,11 +29,19 @@ def load_examples(path):
     return rows
 
 
-def select(rows, n, seed):
-    """Deterministic subset: a seeded random sample of n examples, returned in file order. n=None/0 -> all."""
+def select(rows, n, seed, include_longest=False):
+    """Deterministic subset: a seeded random sample of n examples, returned in file order. n=None/0 -> all.
+
+    include_longest: the longest example (first one on ties) is always in the sample; if the draw missed it, it takes
+    the place of the last drawn row.
+    """
     if not n or n >= len(rows):
         return list(rows)
     chosen = sorted(random.Random(seed).sample(range(len(rows)), n))
+    if include_longest:
+        longest = max(range(len(rows)), key=lambda i: (len(rows[i]["input_ids"]), -i))
+        if longest not in chosen:
+            chosen = sorted(chosen[:-1] + [longest])
     return [rows[i] for i in chosen]
 
 
