@@ -1,4 +1,4 @@
-.PHONY: setup test install-service data tokenizer data-test baselines metrics-test
+.PHONY: setup test install-service data tokenizer data-test baselines metrics-test smoke-train train-test
 
 setup:
 	git submodule update --init
@@ -35,3 +35,19 @@ baselines:
 
 metrics-test:
 	PYTHONPATH=. OMP_NUM_THREADS=1 uv run $(BASE_ENV) pytest -q tests/test_metrics.py tests/test_baselines.py
+
+# Training (Phase 4). Runs on the GPU server (192.168.1.20); examples-{train,valid}.jsonl must be in data/processed/<id>/ there.
+# make smoke-train DATASET=data/incoming/<file>.jsonl DEBUG=1   (400 train / 300 valid examples, 80 steps, 4 bit; GPU taken via gpu_exclusive.sh)
+# Without make: scripts/gpu_exclusive.sh --stop-ollama --stop-server -- uv run python -m nimble_training.train --dataset-id <id>-debug --precision nf4 \
+#   --train-n 400 --valid-n 300 --max-steps 80 --warmup-steps 8 --debug --run-id smoke-nf4-debug --baseline-predictions <valid.jsonl of baseline A>
+smoke-train:
+	@test -n "$(DATASET)" || (echo "usage: make smoke-train DATASET=data/incoming/<file>.jsonl DEBUG=1"; exit 2)
+	@ID=$$(basename $(DATASET) .jsonl); DIR=$$(ls -d data/processed/$$ID-*$(if $(DEBUG),-debug,) | grep $(if $(DEBUG),-e '-debug$$',-v -e '-debug$$') | head -1); \
+	 test -n "$$DIR" || (echo "no processed examples for $$ID: run make data"; exit 2); DSID=$$(basename $$DIR); \
+	 PRED=$$(ls data/predictions/$$DSID/*/valid.jsonl 2>/dev/null | head -1); \
+	 scripts/gpu_exclusive.sh --stop-ollama --stop-server -- uv run python -m nimble_training.train --dataset-id $$DSID --precision nf4 \
+	   --train-n 400 --valid-n 300 --max-steps 80 --warmup-steps 8 $(if $(DEBUG),--debug,) --run-id smoke-nf4-$$(date +%Y%m%d-%H%M%S) \
+	   $${PRED:+--baseline-predictions $$PRED} --reason "make smoke-train"
+
+train-test:  # CPU tests of the training package (torch + peft: run on the GPU server)
+	CUDA_VISIBLE_DEVICES= uv run pytest -q tests/test_train.py
