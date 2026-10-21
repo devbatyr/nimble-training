@@ -1,0 +1,74 @@
+{
+  "adapter_revision": "8e927b9b4afdbb14479fac10a7364d1a695be208",
+  "adapter_sha256": "070d80aca59ab5f36cf5ab0e0f86003d28da97496702865a8eaa59586b646bc4",
+  "args": {
+    "baseline_predictions": "data/predictions/dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug/v0-nimble3-8e927b9-calc904165e/valid.jsonl",
+    "dataset_id": "dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug",
+    "debug": true,
+    "eval_every": 0,
+    "grad_accum": 8,
+    "learning_rate": 5e-05,
+    "max_grad_norm": 1.0,
+    "max_length": 2048,
+    "max_steps": 80,
+    "no_class_weights": false,
+    "patience": 0,
+    "precision": "nf4",
+    "probe": false,
+    "reason": "phase4 step1: debug smoke run (mechanics only)",
+    "run_id": "smoke-nf4-debug",
+    "runs_dir": "/home/arendator/workspace/repos/nimble-training/runs",
+    "seed": 17,
+    "train_n": 400,
+    "valid_n": 300,
+    "warmup_steps": 8
+  },
+  "base_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+  "dataset_id": "dataset_2026-01-01_2026-10-19_v1-384f1750f9a3-debug",
+  "debug": true,
+  "deviations_from_reference": [
+    "starts from the Nimble-v3 adapter (PeftModel.from_pretrained(..., is_trainable=True)), r=64 alpha=128 and target modules as in v3; the reference makes a new r=16 adapter",
+    "per-example class weights from train (Phase 2) in the loss; the reference is unweighted (--no-class-weights switches it off)",
+    "lora_dropout stays as saved in v3 (0.0); the reference uses 0.05",
+    "own training loop instead of transformers.Trainer: same AdamW, linear schedule with warmup, max_grad_norm 1, bf16 autocast, gradient checkpointing (non-reentrant), micro-batch 1 x accumulation 8",
+    "validation uses the scorer path (backbone hidden state + FP32 candidate projection, no autocast), so `before` equals baseline A; training uses the reference `candidate_logits` (bf16 autocast, full-vocabulary logits at the last position)",
+    "precision nf4: base loaded exactly as in QuantizedCandidateScorer; prepare_model_for_kbit_training is NOT used (it would upcast embed_tokens/lm_head to FP32); non-reentrant gradient checkpointing needs no input grads"
+  ],
+  "example_files_sha256": {
+    "train": "7e0f44b328d3b20cb30843da51891cdccf66b0a8b2c9fa2435543ef3ea349ac4",
+    "valid": "9bfbb994c3825042720afcbc9a46188cf0bc63d6614d1d8ef54dc7448285c246"
+  },
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "precision": "nf4",
+  "reason": "phase4 step1: debug smoke run (mechanics only)",
+  "repo_commit": "91718267570d0748afe3f89779b80084039d93a1",
+  "run_id": "smoke-nf4-debug",
+  "seed": 17,
+  "selection": {
+    "dropped_longer_than_max_length": 0,
+    "method": "seeded random sample, file order kept",
+    "train": 400,
+    "train_available": 24430,
+    "valid": 300,
+    "valid_available": 5009
+  },
+  "submodule_commit": "4edb0703a2e75d0170c3a45645a1961f4d1a2867",
+  "token_lengths": {
+    "train_max": 687,
+    "train_mean": 656.5175,
+    "valid_max": 688
+  },
+  "trainable": {
+    "trainable_params": 173113344,
+    "trainable_tensors": 496
+  },
+  "versions": {
+    "accelerate": "1.15.0",
+    "bitsandbytes": "0.50.2",
+    "causal-conv1d": "1.7.0",
+    "flash-linear-attention": "0.5.2",
+    "peft": "0.21.0",
+    "torch": "2.8.0+cu128",
+    "transformers": "5.17.0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "longest_selected": {
+    "tokens": 687,
+    "peak_gib": 8.959138870239258,
+    "seconds": 31.57835596500081
+  },
+  "synthetic_2048": {
+    "tokens": 2048,
+    "peak_gib": 9.339977741241455,
+    "seconds": 4.873257494000427
+  },
+  "allocated_after_load_gib": 8.01866102218628,
+  "gpu_total_gib": 11.63262939453125
+}

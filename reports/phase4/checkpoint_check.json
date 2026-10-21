@@ -1,0 +1,32 @@
+{
+  "adapter": "/home/arendator/workspace/repos/nimble-training/runs/smoke-nf4-debug/adapter-last",
+  "n": 20,
+  "ids": [
+    "replay:replay-2026-01-01-2026-10-18-full:26488",
+    "replay:replay-2026-01-01-2026-10-18-full:26504",
+    "replay:replay-2026-01-01-2026-10-18-full:26508",
+    "replay:replay-2026-01-01-2026-10-18-full:26514",
+    "replay:replay-2026-01-01-2026-10-18-full:26527",
+    "replay:replay-2026-01-01-2026-10-18-full:26534",
+    "replay:replay-2026-01-01-2026-10-18-full:26547",
+    "replay:replay-2026-01-01-2026-10-18-full:26575",
+    "replay:replay-2026-01-01-2026-10-18-full:26598",
+    "replay:replay-2026-01-01-2026-10-18-full:26610",
+    "replay:replay-2026-01-01-2026-10-18-full:26624",
+    "replay:replay-2026-01-01-2026-10-18-full:26671",
+    "replay:replay-2026-01-01-2026-10-18-full:26677",
+    "replay:replay-2026-01-01-2026-10-18-full:26682",
+    "replay:replay-2026-01-01-2026-10-18-full:26690",
+    "replay:replay-2026-01-01-2026-10-18-full:26705",
+    "replay:replay-2026-01-01-2026-10-18-full:26734",
+    "replay:replay-2026-01-01-2026-10-18-full:26868",
+    "replay:replay-2026-01-01-2026-10-18-full:26870",
+    "replay:replay-2026-01-01-2026-10-18-full:26877"
+  ],
+  "scorer_vs_after": {
+    "max_abs_dp": 0.0
+  },
+  "server_vs_after": {
+    "max_abs_dp": 0.0
+  }
+}
