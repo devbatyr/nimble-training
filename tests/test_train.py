@@ -202,9 +202,8 @@ def test_compare_to_baseline(tmp_path):
 def test_select_include_longest_is_always_in_the_sample():
     rows = [ex(i, 3, i % 2) for i in range(100)]
     rows[97] = ex(97, 50, 0)                       # the longest example; seed 5 does not draw it by chance
-    plain = data.select(rows, 10, seed=5)
-    assert all(r["id"] != "r97" for r in plain) or True
+    assert all(r["id"] != "e97" for r in data.select(rows, 10, seed=5))
     forced = data.select(rows, 10, seed=5, include_longest=True)
-    assert len(forced) == 10 and any(r["id"] == "r97" for r in forced)
+    assert len(forced) == 10 and any(r["id"] == "e97" for r in forced)
     assert [r["id"] for r in forced] == sorted((r["id"] for r in forced), key=lambda x: int(x[1:]))
     assert data.select(rows, 10, seed=5, include_longest=True) == forced
