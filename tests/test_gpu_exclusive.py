@@ -182,7 +182,7 @@ def test_failing_command_keeps_its_exit_code_when_service_is_not_back(env):
 
 def test_server_start_waits_until_vram_drains(env):
     tmp_path, environ = env
-    environ["SERVER_GPU_WAIT"] = "10"
+    environ["SERVER_GPU_WAIT"] = "100"   # polls (0.05 s each in tests)
     # the command leaves 8000 MiB behind (a model Ollama keeps), released 0.6 s later
     cmd = ["bash", "-c", f"echo cmd >> {tmp_path}/calls.log; echo 8000 > {tmp_path}/used_mib; (sleep 0.6; echo 1 > {tmp_path}/used_mib) &"]
     started = time.time()
