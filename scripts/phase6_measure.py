@@ -36,6 +36,15 @@ def ask(base, model, context):
     return seconds, data["answers"]["reach_1r"]["noul"], data["usage"]["input_tokens"], data
 
 
+def unload_all(*models):
+    """Free the VRAM Ollama keeps after the last request (keep_alive 0): the server we stopped needs the GPU back."""
+    for model in (*models, OFFICIAL):
+        try:
+            post(OLLAMA + "/api/generate", {"model": model, "keep_alive": 0}, timeout=60)
+        except Exception as exc:  # best effort: gpu_exclusive.sh also waits for the VRAM to drain
+            print(f"warning: could not unload {model}: {exc}", file=sys.stderr)
+
+
 def pct(values, q):
     v = sorted(values)
     return v[min(len(v) - 1, max(0, int(round(q * len(v) + 0.5)) - 1))]
@@ -127,6 +136,7 @@ def main():
     finally:
         proxy.terminate()
         proxy.wait(timeout=30)
+        unload_all(args.exp_model)
     out = REPO / args.out
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2) + "\n")

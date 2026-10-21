@@ -7,7 +7,10 @@
 # --stop-ollama: stop the Ollama system service (sudo -n systemctl).  --stop-server: stop our user service
 # trading-nimble (systemctl --user, no sudo). Then wait for the GPU to free up, run the command, and ALWAYS start
 # what was stopped again (success, failure, SIGINT, SIGTERM): Ollama first, then our server (waits for /health = 200).
-# Exit code is the command's (128+N when it died from signal N).
+# Before the server starts again it waits (SERVER_GPU_WAIT s) until GPU memory is back under the threshold, so that a model
+# Ollama still holds does not make the load fail with OOM.
+# Exit code is the command's (128+N when it died from signal N); if the command succeeded but a stopped service did not come
+# back (Ollama not answering, server /health not 200) the exit code is 5 and the log says "ERROR: ... NOT BACK".
 # Environment (for tests): GPU_EXCLUSIVE_LOG, OLLAMA_URL, SERVER_URL, SERVER_UNIT, POLL_INTERVAL, WAIT_TIMEOUT, SERVER_WAIT_TIMEOUT.
 set -u
 set -m  # background job gets its own process group, so SIGINT can be forwarded to it
@@ -18,6 +21,7 @@ STOP_SERVER=0
 SERVER_URL="${SERVER_URL:-http://localhost:8765}"
 SERVER_UNIT="${SERVER_UNIT:-trading-nimble}"
 SERVER_WAIT_TIMEOUT="${SERVER_WAIT_TIMEOUT:-240}"  # model load + warm-up
+SERVER_GPU_WAIT="${SERVER_GPU_WAIT:-120}"          # VRAM drain before the server starts
 OLLAMA_URL="${OLLAMA_URL:-http://localhost:11434}"
 POLL_INTERVAL="${POLL_INTERVAL:-1}"
 WAIT_TIMEOUT="${WAIT_TIMEOUT:-60}"
@@ -66,7 +70,7 @@ start_ollama() {
     sudo -n systemctl start ollama || log "WARNING: systemctl start ollama failed"
     local waited=0
     until curl -sf "$OLLAMA_URL/api/version" >/dev/null 2>&1; do
-        if [ "$waited" -ge "$WAIT_TIMEOUT" ]; then log "WARNING: ollama did not answer /api/version within ${WAIT_TIMEOUT}s"; return; fi
+        if [ "$waited" -ge "$WAIT_TIMEOUT" ]; then log "ERROR: ollama NOT BACK: no answer on /api/version within ${WAIT_TIMEOUT}s"; RESTORE_FAILED=1; return; fi
         sleep "$POLL_INTERVAL"; waited=$((waited + 1))
     done
     log "ollama is back, unavailable for $(( $(date +%s) - STOPPED_AT ))s"
@@ -77,17 +81,34 @@ SERVER_STOPPED_AT=0
 start_server() {
     [ "$SERVER_STOPPED" -eq 1 ] || return 0
     SERVER_STOPPED=0
+    local drained=0
+    while [ "${drained}" -lt "$SERVER_GPU_WAIT" ] && [ "$(gpu_used_mib)" -gt "$THRESHOLD_MIB" ]; do
+        sleep "$POLL_INTERVAL"; drained=$((drained + 1))
+    done
+    if [ "$(gpu_used_mib)" -gt "$THRESHOLD_MIB" ]; then
+        log "WARNING: GPU still holds $(gpu_used_mib) MiB after ${SERVER_GPU_WAIT}s; starting $SERVER_UNIT anyway (it exits on a failed load and systemd retries)"
+        describe_gpu_users
+    fi
     log "starting $SERVER_UNIT"
-    systemctl --user start "$SERVER_UNIT" || log "WARNING: systemctl --user start $SERVER_UNIT failed"
+    systemctl --user start "$SERVER_UNIT" || log "ERROR: systemctl --user start $SERVER_UNIT failed"
     local waited=0
     until curl -sf "$SERVER_URL/health" >/dev/null 2>&1; do
-        if [ "$waited" -ge "$SERVER_WAIT_TIMEOUT" ]; then log "WARNING: $SERVER_UNIT /health not 200 within ${SERVER_WAIT_TIMEOUT}s"; return; fi
+        if [ "$waited" -ge "$SERVER_WAIT_TIMEOUT" ]; then log "ERROR: $SERVER_UNIT NOT BACK: /health not 200 within ${SERVER_WAIT_TIMEOUT}s (systemctl --user status $SERVER_UNIT)"; RESTORE_FAILED=1; return; fi
         sleep "$POLL_INTERVAL"; waited=$((waited + 1))
     done
     log "$SERVER_UNIT is back (health 200), unavailable for $(( $(date +%s) - SERVER_STOPPED_AT ))s"
 }
 
-restore() { start_ollama; start_server; }
+RESTORE_FAILED=0
+restore() {
+    local rc=$?
+    start_ollama; start_server
+    if [ "$RESTORE_FAILED" -eq 1 ]; then
+        log "ERROR: a stopped service did not come back; exit code ${rc/#0/5}"
+        trap - EXIT
+        exit "${rc/#0/5}"
+    fi
+}
 
 CHILD=0
 RC=0

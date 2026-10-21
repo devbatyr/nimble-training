@@ -33,7 +33,14 @@ case "$2" in
   start) echo 7000 > "$FAKE_DIR/used_mib" ;;
 esac
 """
-FAKE_CURL = "#!/usr/bin/env bash\necho '{\"version\":\"fake\"}'\n"
+FAKE_CURL = """#!/usr/bin/env bash
+# `touch $FAKE_DIR/health_fail` / `ollama_fail`: the service does not answer
+case "$*" in
+  */health*) [ -e "$FAKE_DIR/health_fail" ] && exit 22 ;;
+  */api/version*) [ -e "$FAKE_DIR/ollama_fail" ] && exit 22 ;;
+esac
+echo '{"version":"fake"}'
+"""
 
 
 @pytest.fixture
@@ -46,7 +53,7 @@ def env(tmp_path):
     (tmp_path / "used_mib").write_text("9000")
     (tmp_path / "calls.log").write_text("")
     environ = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}", FAKE_DIR=str(tmp_path), POLL_INTERVAL="0.05",
-                   WAIT_TIMEOUT="3", GPU_EXCLUSIVE_LOG=str(tmp_path / "gpu_exclusive.log"))
+                   WAIT_TIMEOUT="3", SERVER_WAIT_TIMEOUT="1", SERVER_GPU_WAIT="1", GPU_EXCLUSIVE_LOG=str(tmp_path / "gpu_exclusive.log"))
     return tmp_path, environ
 
 
@@ -148,3 +155,45 @@ def test_server_only_flag_does_not_touch_ollama(env):
     tmp_path, environ = env
     subprocess.run([SCRIPT, "--stop-server", "--", *run_cmd(tmp_path)], env=environ, capture_output=True, text=True)
     assert "stop" not in calls(tmp_path) and "start" not in calls(tmp_path)
+
+
+def test_server_not_back_gives_exit_5_and_a_loud_error(env):
+    tmp_path, environ = env
+    (tmp_path / "health_fail").write_text("")
+    proc = subprocess.run([SCRIPT, "--stop-server", "--", *run_cmd(tmp_path)], env=environ, capture_output=True, text=True)
+    assert proc.returncode == 5
+    assert "ERROR: trading-nimble NOT BACK" in proc.stderr and calls(tmp_path) == ["server-stop", "cmd", "server-start"]
+
+
+def test_ollama_not_back_gives_exit_5_and_server_is_still_started(env):
+    tmp_path, environ = env
+    (tmp_path / "ollama_fail").write_text("")
+    proc = subprocess.run([SCRIPT, "--stop-ollama", "--stop-server", "--", *run_cmd(tmp_path)], env=environ, capture_output=True, text=True)
+    assert proc.returncode == 5 and "ollama NOT BACK" in proc.stderr
+    assert calls(tmp_path)[-1] == "server-start"
+
+
+def test_failing_command_keeps_its_exit_code_when_service_is_not_back(env):
+    tmp_path, environ = env
+    (tmp_path / "health_fail").write_text("")
+    proc = subprocess.run([SCRIPT, "--stop-server", "--", "bash", "-c", "exit 9"], env=environ, capture_output=True, text=True)
+    assert proc.returncode == 9 and "NOT BACK" in proc.stderr
+
+
+def test_server_start_waits_until_vram_drains(env):
+    tmp_path, environ = env
+    environ["SERVER_GPU_WAIT"] = "10"
+    # the command leaves 8000 MiB behind (a model Ollama keeps), released 0.6 s later
+    cmd = ["bash", "-c", f"echo cmd >> {tmp_path}/calls.log; echo 8000 > {tmp_path}/used_mib; (sleep 0.6; echo 1 > {tmp_path}/used_mib) &"]
+    started = time.time()
+    proc = subprocess.run([SCRIPT, "--stop-server", "--", *cmd], env=environ, capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
+    assert "WARNING: GPU still holds" not in proc.stderr and time.time() - started >= 0.5
+    assert calls(tmp_path) == ["server-stop", "cmd", "server-start"]
+
+
+def test_server_start_goes_ahead_with_a_warning_when_vram_never_drains(env):
+    tmp_path, environ = env
+    cmd = ["bash", "-c", f"echo cmd >> {tmp_path}/calls.log; echo 8000 > {tmp_path}/used_mib"]
+    proc = subprocess.run([SCRIPT, "--stop-server", "--", *cmd], env=environ, capture_output=True, text=True)
+    assert "WARNING: GPU still holds 8000 MiB" in proc.stderr and calls(tmp_path)[-1] == "server-start"

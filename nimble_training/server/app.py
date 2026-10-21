@@ -32,9 +32,10 @@ def error(status: int, message: str) -> JSONResponse:
 parse_questions = questions_to_schema  # shared with the training-data pipeline (nimble_training/noul.py)
 
 
-def create_app(config: dict, scorer=None, scorer_factory=None, warmup=None) -> FastAPI:
+def create_app(config: dict, scorer=None, scorer_factory=None, warmup=None, on_startup_failure=None) -> FastAPI:
     """`scorer` is preloaded (tests); otherwise `scorer_factory(config)` runs in the background at startup,
-    then `warmup(scorer, config)` (if given) before /health turns 200."""
+    then `warmup(scorer, config)` (if given) before /health turns 200. If loading fails, `on_startup_failure(exc)` is called
+    (the real server exits non-zero so systemd restarts it); without it /health just reports `failed`."""
     cal = calibration_mod.load(config["calibration_path"])
     version = calibration_mod.model_version(config["version_prefix"], cal["adapter_revision"], cal)
     if cal.get("model_version") != version:
@@ -58,6 +59,8 @@ def create_app(config: dict, scorer=None, scorer_factory=None, warmup=None) -> F
         except Exception as exc:  # keep serving /health with the reason instead of dying silently
             log.exception("startup failed")
             state["error"] = repr(exc)
+            if on_startup_failure is not None:
+                on_startup_failure(exc)
 
     @asynccontextmanager
     async def lifespan(app):

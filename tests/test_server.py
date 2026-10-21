@@ -169,3 +169,28 @@ def test_health_503_until_loaded(tmp_path):
         while c.get("/health").status_code != 200 and time.time() < deadline:
             time.sleep(0.05)
         assert c.get("/health").status_code == 200 and warmed == [1]
+
+
+def test_failed_model_load_calls_the_exit_hook_and_health_reports_failed(tmp_path):
+    seen = []
+
+    def broken_factory(config):
+        raise RuntimeError("CUDA out of memory")
+
+    app = create_app(make_config(tmp_path), scorer_factory=broken_factory, on_startup_failure=seen.append)
+    with TestClient(app) as c:
+        deadline = time.time() + 5
+        while not seen and time.time() < deadline:
+            time.sleep(0.02)
+        assert len(seen) == 1 and "out of memory" in str(seen[0])
+        response = c.get("/health")
+        assert response.status_code == 503 and response.json()["status"] == "failed"
+
+
+def test_server_main_exits_non_zero_on_failed_load():
+    import subprocess
+    import sys
+    code = ("import os; os._exit = lambda c: (_ for _ in ()).throw(SystemExit(c)); "
+            "from nimble_training.server.__main__ import exit_on_startup_failure as f; f(RuntimeError('oom'))")
+    proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=REPO_ROOT)
+    assert proc.returncode == 3 and "model did not load" in proc.stderr
