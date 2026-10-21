@@ -115,6 +115,7 @@ def test_honesty_check_random_p_on_realistic_shape():
     assert check["passed"], check
     lo, hi = r["classification"]["auc"]["ci95"]
     assert lo < 0.5 < hi and abs(r["classification"]["auc"]["value"] - 0.5) < 0.05
+    assert all(e["diff_vs_all"]["ci99"][0] <= 0 <= e["diff_vs_all"]["ci99"][1] for e in r["economics"][1:])
 
 
 def test_honesty_check_flags_a_leak():
@@ -122,3 +123,14 @@ def test_honesty_check_flags_a_leak():
     reach = [bool(x) for x in rng.random(1000) < 0.5]
     rows = rows_of([0.7 if y else 0.3 for y in reach], reach, econ=[1.0 if y else -1.0 for y in reach])   # p leaks the label
     assert not honesty_check(report(rows))["passed"]
+
+
+def test_paired_difference_to_all_signals():
+    ps = [0.9, 0.8, 0.2, 0.1] * 50
+    econ = [1.0, 1.0, -1.0, -1.0] * 50
+    rows = rows_of(ps, [True, True, False, False] * 50, econ=econ, groups=[f"g{i // 4}" for i in range(200)])
+    e = {x["rule"]: x for x in report(rows, B=300)["economics"]}
+    d = e["p ≥ 0.60"]["diff_vs_all"]
+    assert d["value"] == pytest.approx(1.0 - 0.0) and d["ci99"][0] <= d["value"] <= d["ci99"][1]
+    assert "diff_vs_all" not in e["все сигналы (порог 0)"]
+    assert core.flags(report(rows, B=300))["auc_interval_excludes_0.5"] is True

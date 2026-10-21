@@ -10,7 +10,7 @@ from nimble_training import REPO_ROOT
 from nimble_training.data import passport as passport_mod
 from nimble_training.data.pipeline import PipelineError, processed_dir, split_config_path, suffix
 from nimble_training.metrics import baseline_b, report as report_md
-from nimble_training.metrics.core import build_report, honesty_check
+from nimble_training.metrics.core import build_report, flags, honesty_check
 
 SPLITS = ("valid", "test")
 LABELS = {"A": "A: Nimble-v3 (сервер v0, 4 бита)", "B": "B: порог по confidence", "R": "контроль: случайная p"}
@@ -79,13 +79,15 @@ def run(dataset_path, debug=False, model_version=None, B=1000, out_reports=None,
     for k in preds:
         for s in SPLITS:
             rows, missing = to_metric_rows(split_rows[s], preds[k][s])
+            if not rows:
+                raise PipelineError(f"model {k}: no split rows have a prediction in {s}")
             label = {"A": f"Nimble-v3 через trading-nimble:v0, model_version {a_version}", "B": "правило по decision.confidence, калибровка на train",
                      "R": "равномерная случайная p (seed %d)" % (SEED + SPLITS.index(s))}[k]
             reports[k][s] = build_report(rows, {"dataset_id": ds_id + suffix(debug), "split": s, "debug": debug, "econ_field": econ_kind,
                                                 "model_key": k, "model_label": label, "split_config": config_name,
                                                 "rows_without_prediction": missing}, B=B, seed=SEED)
     honesty = {s: honesty_check(reports["R"][s]) for s in SPLITS}
-    b_flags = {s: _b_works(reports["B"][s]) for s in SPLITS}
+    b_flags = {s: flags(reports["B"][s]) for s in SPLITS}
 
     result = {"debug": debug, "dataset_id": ds_id + suffix(debug), "split_config": config_name, "econ_field": econ_kind,
               "baseline_a": {"model_version": a_version, "run_info": run_info},
@@ -101,14 +103,6 @@ def run(dataset_path, debug=False, model_version=None, B=1000, out_reports=None,
     (ddir / f"baselines-{name}.md").write_text("\n".join(markdown(result, mapping)) + "\n")
     print(f"wrote {rdir / ('baselines-' + name + '.json')} and {ddir / ('baselines-' + name + '.md')}", file=sys.stderr)
     return result
-
-
-def _b_works(report):
-    """Flag if B looks informative: AUC interval excludes 0.5, or a threshold's mean-R interval excludes the 'all signals' mean."""
-    auc = report["classification"]["auc"]["ci95"]
-    base = report["economics"][0]["mean_r"]["value"]
-    off = [e["rule"] for e in report["economics"][1:] if e["mean_r"]["ci95"] and not (e["mean_r"]["ci95"][0] <= base <= e["mean_r"]["ci95"][1])]
-    return {"auc_interval_excludes_0.5": bool(auc and not (auc[0] <= 0.5 <= auc[1])), "rules_with_mean_r_interval_excluding_all_signals_mean": off}
 
 
 def markdown(result, mapping):
@@ -131,11 +125,13 @@ def markdown(result, mapping):
             f"блоков {len(mapping['blocks'])}; отображение — `{result['baseline_b']['mapping_file']}`."]
     flags = result["baseline_b"]["unexpectedly_works"]
     out += ["", "**Проверка B («ровная линия» ожидается):** " + "; ".join(
-        f"{s}: " + ("⚠ B выглядит информативным — искать ошибку" if f["auc_interval_excludes_0.5"] or f["rules_with_mean_r_interval_excluding_all_signals_mean"] else "ровная линия (интервалы содержат «все сигналы» и AUC 0.5)")
+        f"{s}: " + ("⚠ " + ("AUC-интервал не содержит 0.5" if f["auc_interval_excludes_0.5"] else "") + (" " if f["auc_interval_excludes_0.5"] and f["rules_with_diff_to_all_excluding_zero_99"] else "") +
+                   (f"экономика правил {f['rules_with_diff_to_all_excluding_zero_99']} отличается от «всех сигналов» (99 %)" if f["rules_with_diff_to_all_excluding_zero_99"] else "")
+                   if f["auc_interval_excludes_0.5"] or f["rules_with_diff_to_all_excluding_zero_99"] else "ровная линия (AUC-интервал содержит 0.5, ни одно правило не отличается от «всех сигналов»)")
         for s, f in flags.items()), "", "## Проверка честности (случайная p)", ""]
     h = result["honesty_check_random_p"]
     out += [f"Случайные `p` в тех же окнах: " + "; ".join(f"{s}: " + ("**пройдена**" if v["passed"] else f"НЕ пройдена ({v})") for s, v in h.items()) +
-            ". Критерий: интервал AUC содержит 0.5, средний R при каждом пороге и в «верхних 20 %» совместим со «всеми сигналами».", ""]
+            ". Критерий: 95 %-интервал AUC содержит 0.5, а парная разность «правило минус все сигналы» (бутстреп по группам, тот же ресэмплинг) при каждом пороге и в «верхних 20 %» имеет 99 %-интервал, содержащий 0.", ""]
     labels = {k: LABELS[k] for k in ("A", "B")}
     out += ["## Таблицы (A и B рядом)", ""]
     for s in SPLITS:

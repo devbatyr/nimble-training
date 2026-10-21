@@ -9,7 +9,7 @@ Rules (documented in docs/baselines/README.md):
 * top 20 %: rows ranked by (p desc, signal_ts asc, id asc); a row is included while the weight of the rows ranked before it is < 20 % of
   the total weight, which for unit weights is exactly the first ceil(0.2 n) rows (ties on the boundary are cut by the rank rule);
 * confidence intervals: bootstrap over group_id (resample groups with replacement, B = 1000, fixed seed), percentile 2.5 / 97.5.
-  A resample is a vector of integer row weights (the number of times the row's group was drawn), so every statistic is weighted.
+  `diff_vs_all` is the paired difference (rule mean - all-signals mean) on the same resamples. A resample is a vector of integer row weights (the number of times the row's group was drawn), so every statistic is weighted.
 """
 import math
 
@@ -74,6 +74,8 @@ class Prepared:
         inc = (before < TOP_FRAC * W.sum(1, keepdims=True)) & (Wr > 0)
         out["pass@top20"] = (Wr * inc).sum(1)
         out["mean_r@top20"] = _nan_if_zero((Wr * inc * self.econ[self.rank]).sum(1), (Wr * inc).sum(1))
+        for key in [f"{t:.2f}" for t in THRESHOLDS] + ["top20"]:
+            out[f"diff@{key}"] = out[f"mean_r@{key}"] - out["mean_r@0.00"]   # paired: same resample for the rule and for "all signals"
         # null rows
         nm = self.is_null.astype(float)
         out["null_n"] = (W * nm).sum(1)
@@ -106,11 +108,12 @@ class Prepared:
         return {k: np.concatenate([part[k] for part in parts]) for k in parts[0]}
 
 
-def _ci(samples):
+def _ci(samples, level=95):
     s = samples[~np.isnan(samples)]
     if len(s) < max(10, 0.5 * len(samples)):
         return None
-    lo, hi = np.percentile(s, [2.5, 97.5])
+    tail = (100 - level) / 2
+    lo, hi = np.percentile(s, [tail, 100 - tail])
     return [round(float(lo), 6), round(float(hi), 6)]
 
 
@@ -157,8 +160,11 @@ def build_report(rows, meta, B=1000, seed=20261021):
             sel[prep.rank[: int(math.ceil(TOP_FRAC * prep.n))]] = True
         else:
             sel = prep.p >= float(key)
-        return {"rule": label, "passed": passed, "share_of_all": _num(passed / prep.n), "groups": int(len(set(prep.group[sel]))),
-                "mean_r": stat(f"mean_r@{key}"), "sum_r": _num(prep.econ[sel].sum()), "n_null_passed": int((sel & prep.is_null).sum())}
+        row = {"rule": label, "passed": passed, "share_of_all": _num(passed / prep.n), "groups": int(len(set(prep.group[sel]))),
+               "mean_r": stat(f"mean_r@{key}"), "sum_r": _num(prep.econ[sel].sum()), "n_null_passed": int((sel & prep.is_null).sum())}
+        if key != "0.00":   # paired difference to "all signals" (same group resamples): does the rule add anything?
+            row["diff_vs_all"] = {"value": _num(point[f"diff@{key}"][0]), "ci95": _ci(boot[f"diff@{key}"]), "ci99": _ci(boot[f"diff@{key}"], 99)}
+        return row
 
     economics = [eco_row("все сигналы (порог 0)", "0.00")]
     economics += [eco_row(f"p ≥ {t:.2f}", f"{t:.2f}") for t in THRESHOLDS]
@@ -168,10 +174,16 @@ def build_report(rows, meta, B=1000, seed=20261021):
     return {"header": header, "classification": classification, "reliability": reliability(prep), "economics": economics, "null_rows": null_row}
 
 
-def honesty_check(report, tol_auc=0.5):
-    """Control for random p: AUC interval must contain 0.5 and every threshold row's interval must contain the 'all signals' mean."""
-    auc = report["classification"]["auc"]
-    base = report["economics"][0]["mean_r"]["value"]
-    auc_ok = auc["ci95"] is not None and auc["ci95"][0] <= tol_auc <= auc["ci95"][1]
-    bad = [e["rule"] for e in report["economics"][1:] if e["mean_r"]["ci95"] is not None and not (e["mean_r"]["ci95"][0] <= base <= e["mean_r"]["ci95"][1])]
-    return {"auc_interval_contains_0.5": auc_ok, "rules_whose_interval_misses_all_signals_mean": bad, "passed": auc_ok and not bad}
+def flags(report):
+    """AUC 95 % interval excludes 0.5? Which rules' paired difference to "all signals" has a 99 % interval excluding 0
+    (99 % because several rules are looked at at once: a 95 % interval would raise false alarms by chance)."""
+    auc = report["classification"]["auc"]["ci95"]
+    off = [e["rule"] for e in report["economics"][1:] if e["diff_vs_all"]["ci99"] and not (e["diff_vs_all"]["ci99"][0] <= 0 <= e["diff_vs_all"]["ci99"][1])]
+    return {"auc_interval_excludes_0.5": bool(auc and not (auc[0] <= 0.5 <= auc[1])), "rules_with_diff_to_all_excluding_zero_99": off}
+
+
+def honesty_check(report):
+    """Control for random p: nothing may stand out. Passed = AUC interval contains 0.5 and no rule differs from 'all signals' (see flags)."""
+    f = flags(report)
+    return {"auc_interval_contains_0.5": not f["auc_interval_excludes_0.5"], "rules_differing_from_all_signals": f["rules_with_diff_to_all_excluding_zero_99"],
+            "passed": not f["auc_interval_excludes_0.5"] and not f["rules_with_diff_to_all_excluding_zero_99"]}

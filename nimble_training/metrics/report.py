@@ -24,13 +24,15 @@ def split_section(name, reports, labels):
     for k in keys:
         out.append(f"- **{labels[k]}** — {header_line(reports[k]['header'])}")
     out += ["", "**Экономика** (по всем строкам окна, включая `null`; среднее с 95 % интервалом бутстрепа по `group_id`):", ""]
-    head = "| правило | " + " | ".join(f"{labels[k]}: прошло (доля) | групп | средний R [95 %] | сумма R" for k in keys) + " |"
-    out += [head, "|---|" + "---|---|---|---|" * len(keys)]
+    head = "| правило | " + " | ".join(f"{labels[k]}: прошло (доля) | групп | средний R [95 %] | сумма R | Δ к «всем» [99 %]" for k in keys) + " |"
+    out += [head, "|---|" + "---|---|---|---|---|" * len(keys)]
     for i, rule in enumerate(reports[keys[0]]["economics"]):
         cells = []
         for k in keys:
             e = reports[k]["economics"][i]
-            cells.append(f"{e['passed']} ({e['share_of_all']:.1%}) | {e['groups']} | {ci(e['mean_r'])} | {e['sum_r']:.2f}")
+            d = e.get("diff_vs_all")
+            diff = "—" if not d or d["value"] is None else (f"{d['value']:+.3f}" + (f" [{d['ci99'][0]:+.3f}; {d['ci99'][1]:+.3f}]" if d["ci99"] else ""))
+            cells.append(f"{e['passed']} ({e['share_of_all']:.1%}) | {e['groups']} | {ci(e['mean_r'])} | {e['sum_r']:.2f} | {diff}")
         out.append(f"| {rule['rule']} | " + " | ".join(cells) + " |")
     out += ["", "**Строки `null`** (цена не дошла ни до +1R, ни до стопа): " + "; ".join(
         f"{labels[k]}: n {reports[k]['null_rows']['n']}, средний R {ci(reports[k]['null_rows']['mean_r'])}, прошли правила {reports[k]['null_rows']['passed_by_rule']}" for k in keys), ""]
