@@ -6,8 +6,9 @@ ts (ISO signal_ts), id, source. Everything is a function of the rows and (B, see
 Rules (documented in docs/baselines/README.md):
 * classification uses rows with reach != null only; economics uses ALL rows (the bot would trade the null ones too);
 * a signal passes threshold t when p >= t; "all signals" is t = 0;
-* top 20 %: rows ranked by (p desc, signal_ts asc, id asc); a row is included while the weight of the rows ranked before it is < 20 % of
-  the total weight, which for unit weights is exactly the first ceil(0.2 n) rows (ties on the boundary are cut by the rank rule);
+* top 20 %: rows with higher p than the boundary value are fully included; all rows tied at the boundary value get the SAME fractional
+  inclusion so that the included weight is exactly 20 % of the total (per bootstrap replica, with its own weights). Nothing but p orders
+  rows, so the result cannot depend on signal_ts / id / row order inside a tie (no hidden time selection for quantised p);
 * confidence intervals: bootstrap over group_id (resample groups with replacement, B = 1000, fixed seed), percentile 2.5 / 97.5.
   `diff_vs_all` is the paired difference (rule mean - all-signals mean) on the same resamples. A resample is a vector of integer row weights (the number of times the row's group was drawn), so every statistic is weighted.
 """
@@ -43,13 +44,28 @@ class Prepared:
         self.group = np.array([index[x["group"]] for x in r])
         self.n_groups = len(gids)
         self.cls = np.where(~self.is_null)[0]
-        # ranking for top-20 %: p desc, ts asc, id asc
-        self.rank = np.array(sorted(range(self.n), key=lambda i: (-self.p[i], r[i]["ts"], r[i]["id"])), dtype=int)
+        # top-20 %: rows by p descending (stable by id); tie groups share a start index. Only p decides, never time.
+        self.rank = np.argsort(-self.p, kind="stable")
+        sp = self.p[self.rank]
+        self.top_starts = np.concatenate([[0], np.where(np.diff(sp) != 0)[0] + 1]) if self.n else np.array([], dtype=int)
+        self.top_sizes = np.diff(np.concatenate([self.top_starts, [self.n]]))
         # AUC helpers over classification rows sorted by p ascending; tie groups share a start index
         c = self.cls
         self.auc_order = c[np.argsort(self.p[c], kind="stable")]
         sp = self.p[self.auc_order]
         self.auc_starts = np.concatenate([[0], np.where(np.diff(sp) != 0)[0] + 1]) if len(sp) else np.array([], dtype=int)
+
+    def top_fraction(self, W):
+        """Inclusion share in [0, 1] of every row (shape of W) for the top 20 % by weight; ties on the boundary share one fraction."""
+        Wr = W[:, self.rank]
+        gs = np.add.reduceat(Wr, self.top_starts, axis=1)
+        before = np.cumsum(gs, 1) - gs
+        target = TOP_FRAC * W.sum(1, keepdims=True)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            frac = np.where(gs > 0, np.clip((target - before) / gs, 0.0, 1.0), 0.0)
+        out = np.empty_like(W, dtype=float)
+        out[:, self.rank] = np.repeat(frac, self.top_sizes, axis=1)
+        return out
 
     # ----- weighted statistics; W has shape (K, n): K resamples (or 1 for the point estimate) -----
     def stats(self, W):
@@ -69,11 +85,9 @@ class Prepared:
             m = (self.p >= t).astype(float)
             out[f"pass@{t:.2f}"] = (W * m).sum(1)
             out[f"mean_r@{t:.2f}"] = _nan_if_zero((W * m * self.econ).sum(1), (W * m).sum(1))
-        Wr = W[:, self.rank]
-        before = np.cumsum(Wr, 1) - Wr
-        inc = (before < TOP_FRAC * W.sum(1, keepdims=True)) & (Wr > 0)
-        out["pass@top20"] = (Wr * inc).sum(1)
-        out["mean_r@top20"] = _nan_if_zero((Wr * inc * self.econ[self.rank]).sum(1), (Wr * inc).sum(1))
+        inc = W * self.top_fraction(W)
+        out["pass@top20"] = inc.sum(1)
+        out["mean_r@top20"] = _nan_if_zero((inc * self.econ).sum(1), inc.sum(1))
         for key in [f"{t:.2f}" for t in THRESHOLDS] + ["top20"]:
             out[f"diff@{key}"] = out[f"mean_r@{key}"] - out["mean_r@0.00"]   # paired: same resample for the rule and for "all signals"
         # null rows
@@ -154,14 +168,19 @@ def build_report(rows, meta, B=1000, seed=20261021):
     classification["n"] = int(len(prep.cls))
 
     def eco_row(label, key, passed_mask=None):
-        passed = int(round(point[f"pass@{key}"][0]))
+        passed = float(point[f"pass@{key}"][0])
         if key == "top20":
-            sel = np.zeros(prep.n, dtype=bool)
-            sel[prep.rank[: int(math.ceil(TOP_FRAC * prep.n))]] = True
+            frac = prep.top_fraction(np.ones((1, prep.n)))[0]
         else:
-            sel = prep.p >= float(key)
-        row = {"rule": label, "passed": passed, "share_of_all": _num(passed / prep.n), "groups": int(len(set(prep.group[sel]))),
-               "mean_r": stat(f"mean_r@{key}"), "sum_r": _num(prep.econ[sel].sum()), "n_null_passed": int((sel & prep.is_null).sum())}
+            frac = (prep.p >= float(key)).astype(float)
+        sel = frac > 0
+        row = {"rule": label, "passed": int(round(passed)), "share_of_all": _num(passed / prep.n), "groups": int(len(set(prep.group[sel]))),
+               "mean_r": stat(f"mean_r@{key}"), "sum_r": _num((prep.econ * frac).sum()), "n_null_passed": int(round(float((frac * prep.is_null).sum())))}
+        if key == "top20":
+            part = (frac > 0) & (frac < 1)
+            row["top20_detail"] = {"fully_included": int((frac == 1).sum()), "partially_included": int(part.sum()),
+                                   "boundary_tie_size": int(part.sum()), "boundary_fraction": _num(float(frac[part][0])) if part.any() else None,
+                                   "included_weight": _num(passed)}
         if key != "0.00":   # paired difference to "all signals" (same group resamples): does the rule add anything?
             row["diff_vs_all"] = {"value": _num(point[f"diff@{key}"][0]), "ci95": _ci(boot[f"diff@{key}"]), "ci99": _ci(boot[f"diff@{key}"], 99)}
         return row

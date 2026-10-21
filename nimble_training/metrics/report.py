@@ -34,6 +34,13 @@ def split_section(name, reports, labels):
             diff = "—" if not d or d["value"] is None else (f"{d['value']:+.3f}" + (f" [{d['ci99'][0]:+.3f}; {d['ci99'][1]:+.3f}]" if d["ci99"] else ""))
             cells.append(f"{e['passed']} ({e['share_of_all']:.1%}) | {e['groups']} | {ci(e['mean_r'])} | {e['sum_r']:.2f} | {diff}")
         out.append(f"| {rule['rule']} | " + " | ".join(cells) + " |")
+    det = []
+    for k in keys:
+        d = next(e for e in reports[k]["economics"] if "top20_detail" in e)["top20_detail"]
+        part = (f"{d['partially_included']} строк в граничной ничьей включены долей {d['boundary_fraction']:.3f}" if d["partially_included"]
+                else "граница не попала в ничью")
+        det.append(f"{labels[k]}: полностью {d['fully_included']}, {part} (вес ровно {d['included_weight']:.1f} = 20 %)")
+    out += ["", "**Верхние 20 %** — ничьи на границе включаются дробно, одной долей, порядок по времени не используется: " + "; ".join(det)]
     out += ["", "**Строки `null`** (цена не дошла ни до +1R, ни до стопа): " + "; ".join(
         f"{labels[k]}: n {reports[k]['null_rows']['n']}, средний R {ci(reports[k]['null_rows']['mean_r'])}, прошли правила {reports[k]['null_rows']['passed_by_rule']}" for k in keys), ""]
     out += ["**Классификация** (строки без `null`):", "",

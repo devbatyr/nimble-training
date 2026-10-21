@@ -300,26 +300,33 @@
      {
       "rule": "верхние 20 % по p",
       "passed": 1073,
-      "share_of_all": 0.200037,
-      "groups": 710,
+      "share_of_all": 0.2,
+      "groups": 1094,
       "mean_r": {
-       "value": -0.088214,
+       "value": -0.114178,
        "ci95": [
-        -0.14495,
-        -0.037408
+        -0.158658,
+        -0.067512
        ]
       },
-      "sum_r": -94.653654,
-      "n_null_passed": 63,
+      "sum_r": -122.490353,
+      "n_null_passed": 57,
+      "top20_detail": {
+       "fully_included": 607,
+       "partially_included": 1224,
+       "boundary_tie_size": 1224,
+       "boundary_fraction": 0.380556,
+       "included_weight": 1072.8
+      },
       "diff_vs_all": {
-       "value": 0.018651,
+       "value": -0.007313,
        "ci95": [
-        -0.03517,
-        0.065192
+        -0.046698,
+        0.032239
        ],
        "ci99": [
-        -0.048414,
-        0.081947
+        -0.057717,
+        0.043912
        ]
       }
      }
@@ -340,7 +347,7 @@
       "p ≥ 0.60": 0,
       "p ≥ 0.65": 0,
       "p ≥ 0.70": 0,
-      "верхние 20 % по p": 63
+      "верхние 20 % по p": 57
      }
     }
    },
@@ -580,27 +587,34 @@
      },
      {
       "rule": "верхние 20 % по p",
-      "passed": 1166,
-      "share_of_all": 0.200103,
-      "groups": 747,
+      "passed": 1165,
+      "share_of_all": 0.2,
+      "groups": 1109,
       "mean_r": {
-       "value": 0.046883,
+       "value": 0.032506,
        "ci95": [
-        -0.008968,
-        0.103443
+        -0.012776,
+        0.079429
        ]
       },
-      "sum_r": 54.665187,
-      "n_null_passed": 81,
+      "sum_r": 37.882078,
+      "n_null_passed": 85,
+      "top20_detail": {
+       "fully_included": 612,
+       "partially_included": 1245,
+       "boundary_tie_size": 1245,
+       "boundary_fraction": 0.444498,
+       "included_weight": 1165.4
+      },
       "diff_vs_all": {
-       "value": 0.078216,
+       "value": 0.063839,
        "ci95": [
-        0.031695,
-        0.127846
+        0.025433,
+        0.104788
        ],
        "ci99": [
-        0.014032,
-        0.13975
+        0.01365,
+        0.118698
        ]
       }
      }
@@ -621,7 +635,7 @@
       "p ≥ 0.60": 0,
       "p ≥ 0.65": 0,
       "p ≥ 0.70": 0,
-      "верхние 20 % по p": 81
+      "верхние 20 % по p": 85
      }
     }
    }
@@ -899,26 +913,33 @@
      {
       "rule": "верхние 20 % по p",
       "passed": 1073,
-      "share_of_all": 0.200037,
+      "share_of_all": 0.2,
       "groups": 592,
       "mean_r": {
-       "value": -0.076728,
+       "value": -0.076835,
        "ci95": [
-        -0.125088,
-        -0.021756
+        -0.124373,
+        -0.021928
        ]
       },
-      "sum_r": -82.328874,
+      "sum_r": -82.428874,
       "n_null_passed": 53,
+      "top20_detail": {
+       "fully_included": 1072,
+       "partially_included": 1,
+       "boundary_tie_size": 1,
+       "boundary_fraction": 0.8,
+       "included_weight": 1072.8
+      },
       "diff_vs_all": {
-       "value": 0.030138,
+       "value": 0.03003,
        "ci95": [
-        -0.014161,
-        0.079022
+        -0.014597,
+        0.07877
        ],
        "ci99": [
-        -0.0258,
-        0.092498
+        -0.025323,
+        0.092982
        ]
       }
      }
@@ -1215,27 +1236,34 @@
      },
      {
       "rule": "верхние 20 % по p",
-      "passed": 1166,
-      "share_of_all": 0.200103,
+      "passed": 1165,
+      "share_of_all": 0.2,
       "groups": 670,
       "mean_r": {
-       "value": -0.062845,
+       "value": -0.063135,
        "ci95": [
-        -0.118866,
-        -0.009135
+        -0.118697,
+        -0.008973
        ]
       },
-      "sum_r": -73.277097,
+      "sum_r": -73.577097,
       "n_null_passed": 60,
+      "top20_detail": {
+       "fully_included": 1165,
+       "partially_included": 1,
+       "boundary_tie_size": 1,
+       "boundary_fraction": 0.4,
+       "included_weight": 1165.4
+      },
       "diff_vs_all": {
-       "value": -0.031511,
+       "value": -0.031801,
        "ci95": [
-        -0.08756,
-        0.013474
+        -0.087963,
+        0.012756
        ],
        "ci99": [
-        -0.095762,
-        0.029633
+        -0.095539,
+        0.030307
        ]
       }
      }
@@ -1534,26 +1562,33 @@
      {
       "rule": "верхние 20 % по p",
       "passed": 1073,
-      "share_of_all": 0.200037,
+      "share_of_all": 0.2,
       "groups": 856,
       "mean_r": {
-       "value": -0.094112,
+       "value": -0.094223,
        "ci95": [
-        -0.15155,
-        -0.039233
+        -0.151643,
+        -0.038516
        ]
       },
-      "sum_r": -100.982407,
+      "sum_r": -101.082407,
       "n_null_passed": 70,
+      "top20_detail": {
+       "fully_included": 1072,
+       "partially_included": 1,
+       "boundary_tie_size": 1,
+       "boundary_fraction": 0.8,
+       "included_weight": 1072.8
+      },
       "diff_vs_all": {
-       "value": 0.012753,
+       "value": 0.012642,
        "ci95": [
-        -0.039619,
-        0.058331
+        -0.039648,
+        0.058216
        ],
        "ci99": [
-        -0.055715,
-        0.080607
+        -0.055949,
+        0.081254
        ]
       }
      }
@@ -1850,27 +1885,34 @@
      },
      {
       "rule": "верхние 20 % по p",
-      "passed": 1166,
-      "share_of_all": 0.200103,
+      "passed": 1165,
+      "share_of_all": 0.2,
       "groups": 912,
       "mean_r": {
-       "value": -0.084887,
+       "value": -0.085188,
        "ci95": [
-        -0.140733,
-        -0.033511
+        -0.14051,
+        -0.034006
        ]
       },
-      "sum_r": -98.978275,
+      "sum_r": -99.278275,
       "n_null_passed": 76,
+      "top20_detail": {
+       "fully_included": 1165,
+       "partially_included": 1,
+       "boundary_tie_size": 1,
+       "boundary_fraction": 0.4,
+       "included_weight": 1165.4
+      },
       "diff_vs_all": {
-       "value": -0.053553,
+       "value": -0.053854,
        "ci95": [
-        -0.104827,
-        -0.005659
+        -0.1055,
+        -0.006262
        ],
        "ci99": [
-        -0.118692,
-        0.006117
+        -0.118408,
+        0.006282
        ]
       }
      }

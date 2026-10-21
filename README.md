@@ -102,6 +102,7 @@ make data-test                                                        # тест
 scripts/baseline_a.sh push && scripts/baseline_a.sh start   # бейзлайн A: скоринг valid/test через сервер, НА GPU-сервере (≈2 ч; status — прогресс)
 scripts/baseline_a.sh fetch                                  # забрать предсказания на voyager (перепроверка 50 id, sha256)
 make baselines DATASET=data/incoming/<file>.jsonl [DEBUG=1]  # B + отчёт A и B: docs/baselines/baselines-<dataset_id>[-debug].md
+# без make (его нет на voyager): PYTHONPATH=. OMP_NUM_THREADS=1 uv run --no-project --with numpy --with pyyaml python -m nimble_training.metrics baselines data/incoming/<file>.jsonl [--debug]
 make metrics-test                                            # тесты метрик и бейзлайнов
 ```
 

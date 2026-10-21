@@ -68,12 +68,41 @@ def test_thresholds_top20_and_tie_rule():
     assert e["все сигналы (порог 0)"]["passed"] == 10 and e["все сигналы (порог 0)"]["mean_r"]["value"] == 5.5
     assert e["p ≥ 0.50"]["passed"] == 6 and e["p ≥ 0.50"]["sum_r"] == 21.0
     assert e["p ≥ 0.70"]["passed"] == 4 and e["p ≥ 0.65"]["passed"] == 4 and e["p ≥ 0.60"]["passed"] == 4
-    # top 20 % of 10 = 2 rows: p=.9 then one of the three p=.7 rows: the one with the earliest signal_ts (row index 3, econ 4.0)
+    # top 20 % of 10 = weight 2: p=.9 fully (1 row), the three tied p=.7 rows share the remaining weight 1 as 1/3 each:
+    # mean R = (1.0 + (2 + 3 + 4) / 3) / 2 = 2.0 (timestamps play no role)
     top = e["верхние 20 % по p"]
-    assert top["passed"] == 2 and top["mean_r"]["value"] == pytest.approx((1.0 + 4.0) / 2)
-    # same input in another order gives the same result (rank rule is total: p, ts, id)
-    shuffled = list(reversed(rows))
-    assert report(shuffled)["economics"] == report(rows)["economics"]
+    assert top["passed"] == 2 and top["mean_r"]["value"] == pytest.approx(2.0) and top["sum_r"] == pytest.approx(4.0)
+    assert top["top20_detail"] == {"fully_included": 1, "partially_included": 3, "boundary_tie_size": 3,
+                                   "boundary_fraction": pytest.approx(0.333333, abs=1e-6), "included_weight": 2.0}
+
+
+def test_top20_ties_independent_of_order_time_and_id():
+    rng = np.random.default_rng(3)
+    ps = [0.8] * 3 + [0.6] * 40 + [0.4] * 57
+    econ = list(rng.normal(size=100))
+    groups = [f"g{i // 2}" for i in range(100)]
+    base = rows_of(ps, [i % 2 == 0 for i in range(100)], econ=econ, groups=groups)
+    perm = rng.permutation(100)
+    # the same rows, but ids, timestamps and list order are shuffled among ALL rows (so also inside the boundary tie)
+    shuffled = [dict(base[i], id=f"r{j:05d}", ts=f"2026-02-01T00:{(j * 7) % 60:02d}:00Z") for j, i in enumerate(perm)]
+    inverted_ts = [dict(r, ts=f"2026-03-01T00:{59 - int(r['id'][1:]) % 60:02d}:00Z") for r in base]
+    ref = report(base)["economics"][-1]
+    # permuting which tied row has which time/id changes nothing as long as the multiset of (p, econ, group) is the same
+    assert report(inverted_ts)["economics"][-1] == ref
+    assert report(list(reversed(base)))["economics"][-1] == ref
+    assert ref["passed"] == 20 and ref["top20_detail"]["fully_included"] == 3 and ref["top20_detail"]["partially_included"] == 40
+    assert ref["top20_detail"]["boundary_fraction"] == pytest.approx(17 / 40)
+    assert report(shuffled)["economics"][-1]["passed"] == 20
+
+
+def test_top20_all_tied_equals_all_signals():
+    rows = rows_of([0.7] * 30, [i % 2 == 0 for i in range(30)], econ=list(np.linspace(-1, 2, 30)), groups=[f"g{i // 3}" for i in range(30)])
+    e = {x["rule"]: x for x in report(rows)["economics"]}
+    top, allr = e["верхние 20 % по p"], e["все сигналы (порог 0)"]
+    assert top["mean_r"]["value"] == pytest.approx(allr["mean_r"]["value"])
+    assert top["mean_r"]["ci95"] == pytest.approx(allr["mean_r"]["ci95"])   # every bootstrap replica too
+    assert top["diff_vs_all"]["value"] == pytest.approx(0.0, abs=1e-9)
+    assert top["top20_detail"]["fully_included"] == 0 and top["top20_detail"]["boundary_tie_size"] == 30
 
 
 def test_null_rows_in_economics_not_in_classification():
