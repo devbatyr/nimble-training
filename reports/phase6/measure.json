@@ -1,0 +1,115 @@
+{
+  "dataset_id": "dataset_2024-01-01_2026-08-31_E04_debug_v1-3ac5347a74a0",
+  "exp_model": "trading-nimble-exp:v3-q8",
+  "readiness": "none",
+  "v0_predictions": "v0-nimble3-8e927b9-calc904165e",
+  "ids_rule": "seeded random sample (seed 20261021) of valid ids that have a baseline-A prediction; first 50 / 100 / 300 of one shuffle",
+  "proxy_model_version": "v3exp-nimble3-8e927b9-cal6d630113",
+  "tokens": {
+    "n": 50,
+    "equal": 50,
+    "max_abs_diff": 0
+  },
+  "p_vs_official": {
+    "n": 100,
+    "mean_abs": 0.00596,
+    "median_abs": 0.00454,
+    "p95_abs": 0.01705,
+    "max_abs": 0.02172,
+    "over_0.01": 16,
+    "mean_signed": -0.00107,
+    "proxy_equals_ollama_p_on_first_card": true
+  },
+  "latency_s": {
+    "proxy_single": {
+      "n": 300,
+      "p50": 0.3925,
+      "p95": 0.4011,
+      "max": 0.4162,
+      "mean": 0.3935
+    },
+    "ollama_direct_single": {
+      "n": 300,
+      "p50": 0.3921,
+      "p95": 0.3953,
+      "max": 0.4142,
+      "mean": 0.3922
+    },
+    "proxy_overhead_p50": 0.0004,
+    "burst5": {
+      "proxy": {
+        "repeats": 5,
+        "wall_mean": 1.9751,
+        "wall_max": 1.9924,
+        "runs": [
+          {
+            "wall": 1.969,
+            "max_single": 1.9674
+          },
+          {
+            "wall": 1.9764,
+            "max_single": 1.9753
+          },
+          {
+            "wall": 1.9682,
+            "max_single": 1.9671
+          },
+          {
+            "wall": 1.9924,
+            "max_single": 1.9913
+          },
+          {
+            "wall": 1.9693,
+            "max_single": 1.9684
+          }
+        ]
+      },
+      "ollama_direct": {
+        "repeats": 5,
+        "wall_mean": 1.9592,
+        "wall_max": 1.961,
+        "runs": [
+          {
+            "wall": 1.9568,
+            "max_single": 1.956
+          },
+          {
+            "wall": 1.961,
+            "max_single": 1.9604
+          },
+          {
+            "wall": 1.9591,
+            "max_single": 1.9579
+          },
+          {
+            "wall": 1.9587,
+            "max_single": 1.9579
+          },
+          {
+            "wall": 1.9603,
+            "max_single": 1.9596
+          }
+        ]
+      }
+    }
+  },
+  "swap_s": {
+    "to_official": [
+      5.35,
+      5.344,
+      5.341
+    ],
+    "to_exp": [
+      5.33,
+      5.333,
+      5.343
+    ],
+    "warm_exp_for_reference": [
+      0.402,
+      0.39,
+      0.389
+    ],
+    "mean_to_official": 5.345,
+    "mean_to_exp": 5.335
+  }
+}

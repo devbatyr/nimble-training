@@ -1,0 +1,32 @@
+{
+  "adapter": "/home/arendator/workspace/repos/nimble-training/runs/smoke-nf4-20261021-184808/adapter-last",
+  "n": 20,
+  "ids": [
+    "replay:E08-E04-v1:19574",
+    "replay:E08-E04-v1:19586",
+    "replay:E08-E04-v1:19592",
+    "replay:E08-E04-v1:19597",
+    "replay:E08-E04-v1:19603",
+    "replay:E08-E04-v1:19616",
+    "replay:E08-E04-v1:19627",
+    "replay:E08-E04-v1:19632",
+    "replay:E08-E04-v1:19639",
+    "replay:E08-E04-v1:19669",
+    "replay:E08-E04-v1:19671",
+    "replay:E08-E04-v1:19679",
+    "replay:E08-E04-v1:19767",
+    "replay:E08-E04-v1:19768",
+    "replay:E08-E04-v1:19771",
+    "replay:E08-E04-v1:19772",
+    "replay:E08-E04-v1:19773",
+    "replay:E08-E04-v1:19777",
+    "replay:E08-E04-v1:19778",
+    "replay:E08-E04-v1:19785"
+  ],
+  "scorer_vs_after": {
+    "max_abs_dp": 0.0
+  },
+  "server_vs_after": {
+    "max_abs_dp": 0.0
+  }
+}
