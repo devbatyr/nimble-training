@@ -1,109 +1,104 @@
 # nimble-training
 
-Дообучение Bespoke-Nimble-9B-v3 на датасете торговых сетапов из проекта `trading-bot`; результат — сервер модели `trading-nimble:vN` по контракту `docs/dataset-contract.md`.
+Fine-tuning the Bespoke-Nimble-9B-v3 decision model to give a calibrated yes/no probability for trading setups, then serving it to a trading bot over HTTP.
 
-Начать: `CLAUDE.md`, затем `BRIEF.md`. Процесс — `docs/WORKFLOW.md`. План — `ROADMAP.md`. Измерения Фазы 0 — `docs/phase0-measurements.md`, версии — `docs/environment.md`.
+> **TL;DR**
+> - **What:** the model reads a text card for one trading setup and answers one question, `reach_1r`: will price hit +1R (one stop-size of profit) before the stop-loss? The answer is a probability, not generated text.
+> - **How:** a versioned data contract with the sibling repo [trading-bot](https://github.com/devbatyr/trading-bot), time-based splits that never break a day's group, 4-bit QLoRA smoke runs on one RTX 3060 12 GB, and serving through Ollama (Q8_0) behind a thin proxy as `trading-nimble:vN`.
+> - **Status:** the data pipeline, baselines, smoke training and release pipeline all run end to end. The full training run is **on hold**: the upstream data shows no signal yet. Untuned Nimble-v3 scores ROC-AUC **0.494** on 3,577 test rows, which is no better than a coin flip.
 
-## Машины
+## Why
 
-| Машина | Роль | Пользователь, путь |
+A general model can answer the question from a prompt, but its probability is not calibrated. Untuned Nimble-v3 predicts 0.657 on average when the real "yes" rate is 0.530. The trading bot acts on a probability threshold, so it needs a number it can trust. Nimble already scores answers as a softmax over answer-token logits (no text generation). That makes it a good base: fine-tune it on labelled setups, fit a temperature on validation data, check it on test data, and report the expected R per trade after fees at each threshold.
+
+## Pipeline
+
+```mermaid
+flowchart TD
+    EXP["trading-bot: JSONL export<br/>(contract v1.2)"] --> VAL["Validate rows<br/>+ dataset passport"]
+    VAL --> SPL["Time splits on UTC midnight<br/>group_id never split, dedup, purge"]
+    SPL --> BAS["Baselines: Nimble-v3 as-is<br/>+ confidence rule + random control"]
+    BAS --> SMK["QLoRA smoke run<br/>RTX 3060, 4-bit NF4"]
+    SMK --> FUL["Full bf16 LoRA run<br/>rented 48 GB GPU"]
+    FUL --> CAL["Temperature calibration<br/>fit on valid, check on test"]
+    CAL --> REL["Merge → GGUF Q8_0<br/>ollama create trading-nimble:vN"]
+    REL --> PRX["Thin proxy<br/>POST /v1/systemone"]
+    PRX --> BOT["trading-bot calls the model"]
+    classDef planned stroke-dasharray: 5 5
+    class FUL,CAL planned
+```
+
+Dashed steps are not done yet. The release pipeline and the proxy have been tested on the original v3 adapter.
+
+## Key design decisions
+
+| Decision | Why | Trade-off |
 |---|---|---|
-| `192.168.1.21` (voyager, без GPU, 24/7) | репозиторий, сессии Claude, коммиты и push, подготовка данных | `arendator`, `~/workspace/repos/nimble-training` |
-| `192.168.1.20` (anatolyi, RTX 3060 12 GB, 30 GiB RAM) | GPU: Ollama, скоринг, обучение (дымовое). Только `git pull --ff-only` и запуск; коммитов не делать | `arendator`, `~/workspace/repos/nimble-training` |
+| Versioned data contract between the two repos ([docs/dataset-contract.md](docs/dataset-contract.md)) | The repos are built separately. The only links are a JSONL file and one HTTP endpoint. | Every format change needs a new version and a notice to both sides. The master copy lives in trading-bot. |
+| Splits by time on UTC midnight, never splitting a `group_id` (symbol + UTC day), plus purge at the boundaries | Signals on the same symbol on the same day are correlated, so random splits leak | Short test window (5 months). Purge drops rows near each boundary (56 here). |
+| Target changed from `tp_hit` to `reach_1r`; economics measured by `net_r` (R after fees) | With partial exits, `tp_hit` was true in only ~10 % of rows. `reach_1r` is ~48 %, a balanced target. | Differs from the original brief, so the threshold grid moved to 0.50–0.70 plus the top 20 % |
+| 4-bit QLoRA smoke runs at home, full bf16 run in the cloud | A bf16 LoRA on a 9B model does not fit in 12 GB, and a home epoch takes ~10 h | Train and serve use different precisions, so calibration must run on the build that ships |
+| Serve with Ollama Q8_0 behind a thin proxy, not our own 4-bit FastAPI server | p95 0.40 s vs 0.68 s; 5 parallel requests in 2.0 s vs 3.4 s (the bot times out at 3 s); Q8_0 is closer to bf16 | Extra merge → GGUF → metadata-patch step. Ollama cannot set the temperature. |
+| Keep Nimble's own loss (cross-entropy on answer-token logits), but start from the v3 adapter weights | Reuse the reference method, change only what we must | Nimble's trainer cannot start from an adapter, so we wrote a PEFT wrapper. Before training, its outputs match the baseline bit for bit. |
 
-voyager → сервер: `ssh arendator@192.168.1.20` без пароля. На сервере без пароля работают ровно `sudo -n systemctl stop|start|restart|status ollama`.
-Веса и кеши — только на сервере (`models/`, не в git).
+## Results so far
 
-## Окружение (на сервере)
+All quality numbers come from a **debug export** (27,657 replay rows, 2024-01 → 2026-08, no readiness passport). They test the mechanics, not model quality.
 
-Рабочая ветка — `main` (ветка по умолчанию на GitHub пока `master`, она старая): новый клон — `git clone -b main git@github.com:devbatyr/nimble-training.git`.
+| Area | Measurement |
+|---|---|
+| 4-bit on Qwen3.5 hybrid (DeltaNet) layers | Works on RTX 3060 without workarounds; 9,002 MiB VRAM after load; repeated runs give bit-identical results |
+| Scoring latency, 4-bit | 0.69 s for a 739-token prompt, 1.94 s for 2,274 tokens (grows linearly) |
+| QLoRA smoke run (400 train / 300 valid, 80 steps × 8) | 15.5 s per step, peak VRAM 10.41 of 11.63 GiB, 20.7 min. A full epoch at home is about 10.1 h. |
+| Training wrapper correctness | Before training, valid predictions match baseline A exactly (max \|Δp\| = 0.0, n = 300). The saved checkpoint gives the same results in the scorer and in the server. |
+| Serving latency, real cards (n = 300) | Ollama Q8_0 p95 0.40 s vs 4-bit FastAPI 0.68 s (measured on the GPU host) |
+| Proxy | Adds ~0.4 ms at p50. Our own Q8_0 build differs from the official one by max \|Δp\| 0.022, mean 0.006 (n = 100). |
+| Quantisation gap | 4-bit vs Q8_0: mean \|Δp\| 0.054, max 0.19 (n = 300) |
+| Baseline A (untuned Nimble-v3), test | ROC-AUC 0.494 [0.474; 0.512], log loss 0.743, n = 3,577, 2026-04-07 → 2026-08-31 |
+| Baseline B (`confidence` rule) / random control | AUC 0.501. The random-probability honesty check passes on valid and test. |
 
-```sh
-ssh arendator@192.168.1.20
-cd ~/workspace/repos/nimble-training && git pull --ff-only
-make setup                         # submodule + uv sync --frozen + проверка GPU/bf16/fla/causal_conv1d/bitsandbytes
-uv run python scripts/download_models.py   # веса с зафиксированными ревизиями (configs/models.yaml), повтор ничего не качает
-```
+Details: [docs/phase0-measurements.md](docs/phase0-measurements.md), [docs/phase4-smoke.md](docs/phase4-smoke.md), [docs/phase6-prep.md](docs/phase6-prep.md), [docs/baselines/](docs/baselines/) (all in Russian).
 
-Если на сервере остались сгенерированные файлы, мешающие `git pull` (например `reports/phase0/*.json`) — удалить их, а не коммитить с сервера.
+## Tech stack
 
-## Измерения и тесты
+Python 3.12, uv · PyTorch 2.8, transformers 5.17, PEFT 0.21, bitsandbytes 0.50 (NF4), flash-linear-attention, causal-conv1d · Nimble reference code as a pinned git submodule · FastAPI, httpx · llama.cpp (GGUF conversion), Ollama · systemd user services · pytest (165 tests; GPU/model tests are marked)
 
-```sh
-uv run python scripts/phase0_probe.py --variant default     # 4-бит: VRAM, время, детерминизм → reports/phase0/probe_default.json
-uv run pytest                                               # полный набор (нужны GPU и модели)
-```
-
-На voyager (без GPU и моделей, лёгко, без `uv sync`): `PYTHONPATH=. uv run --no-project --with pytest --with fastapi --with httpx --with pyyaml --with "uvicorn[standard]" pytest -q -m "not gpu and not models"`.
-Маркеры: `gpu` — нужна карта, `models` — нужны скачанные веса.
-
-Долгие запуски — в фоне, лог в `runs/`: `ssh arendator@192.168.1.20 'cd ~/workspace/repos/nimble-training && (nohup uv run python scripts/X.py > runs/X.log 2>&1 < /dev/null &)'`.
-
-## GPU под обучение
+## Quick start
 
 ```sh
-scripts/gpu_exclusive.sh -- <команда>                   # проверка: если GPU занят (> 500 MiB) — отказ, код 3
-scripts/gpu_exclusive.sh --stop-ollama -- <команда>     # остановить Ollama, выполнить, ВСЕГДА поднять обратно
+git clone -b main https://github.com/devbatyr/nimble-training.git   # work happens on `main`
+cd nimble-training
+make setup                                    # submodule, uv sync --frozen, GPU/bf16/kernel checks
+uv run python scripts/download_models.py      # pinned Qwen3.5-9B + Nimble-v3 adapter (~19 GB)
+make test                                     # tests that need no GPU and no weights
+
+make tokenizer                                # once, on machines without the weights
+make data DATASET=data/incoming/<file>.jsonl          # validate, passport, splits, training examples
+make baselines DATASET=data/incoming/<file>.jsonl     # needs baseline-A scores from scripts/baseline_a.sh
+make smoke-train DATASET=data/incoming/<file>.jsonl   # GPU host: 4-bit, 80 steps, pauses Ollama and the server, then restarts them
+make release-candidate ADAPTER=runs/<id>/adapter-last TAG=<tag>   # merge → GGUF Q8_0 → Ollama
+
+curl -s http://<GPU_HOST>:8765/v1/systemone -H 'Content-Type: application/json' \
+  -d '{"model":"trading-nimble:v0","state":"<card_v1 text>","questions":{"reach_1r":{"type":"noul","instructions":"..."}}}'
 ```
 
-Флаг `--stop-server` останавливает и затем гарантированно поднимает наш сервис `trading-nimble` (user-сервис, без sudo; ждёт `/health` = 200, ≈ 25 с на загрузку и прогрев).
-Можно вместе: `scripts/gpu_exclusive.sh --stop-ollama --stop-server -- <команда>` (порядок возврата: Ollama, потом наш сервер).
-Ollama недоступна ≈ 3–5 с, наш сервер ≈ 25 с. Лог — `runs/gpu_exclusive.log`.
+Datasets and weights are not in git. Datasets come from trading-bot, weights from Hugging Face.
 
-## Сервер модели `trading-nimble:v0` (Фаза 1)
+## Related
 
-`POST http://192.168.1.20:8765/v1/systemone` по разделу 2 контракта 1.2; доступен с voyager (проверено с хоста). Модель — исходный Nimble-v3, 4 бита, без калибровки.
-Конфиг — `configs/server.yaml`, калибровка — `calibration/trading-nimble-v0.json`. Один процесс, запросы к GPU строго по очереди.
+- [trading-bot](https://github.com/devbatyr/trading-bot) creates the dataset and will call the model. Its research ran 32 months of replay (2024-01 → 2026-08). It found **no entry edge on the 1h timeframe**. The scanner beat a random-direction control by only +0.026 R per trade (t = 1.44, but the bar is t ≥ 2). After fees and slippage, it made −0.007 R per trade. The data-readiness bar is AUC ≥ 0.56, but the 32-month runs only reached 0.50–0.52. Until a dataset passes that bar, this project does not run full training. A fine-tuned model cannot find a signal that the data does not contain.
 
-```sh
-curl -s http://192.168.1.20:8765/v1/systemone -H 'Content-Type: application/json' -d '{
-  "model": "trading-nimble:v0",
-  "state": "<текст карточки card_v1>",
-  "questions": {"reach_1r": {"type": "noul", "instructions": "Дойдёт ли цена до +1R (один размер стопа в сторону прибыли) раньше, чем до stop-loss, в течение горизонта сигнала?"}}
-}'
-# {"model":"trading-nimble:v0","model_version":"v0-nimble3-8e927b9-calc904165e","answers":{"reach_1r":{"type":"noul","noul":0.834}},"usage":{"input_tokens":754}}
-curl -s http://192.168.1.20:8765/health                              # 200 только когда модель загружена и прогрета, иначе 503
-curl -s http://192.168.1.20:8765/v1/models/trading-nimble:v0/calibration
-```
+## How it was built
 
-Ошибки: 404 — чужое имя модели; 400 — пустой `state`/`questions`, тип вопроса не `noul` (в v0 только `noul`), текст > 64 KiB; 413 — промпт длиннее `max_input_tokens` (4096), ничего не обрезается; 503 — модель ещё грузится.
-`model_version` = `<префикс>-nimble3-<7 hex ревизии адаптера>-cal<8 hex sha256 файла калибровки без самого поля model_version>`; при правке калибровки версия меняется, сервер не стартует с устаревшей:
-`python -m nimble_training.server.calibration calibration/trading-nimble-v0.json v0` пересчитывает поле.
+I built this with a spec-driven, multi-agent AI workflow. An architect model writes the plan (`ROADMAP.md`). A lead model turns each phase into a task and reviews the commits. An implementer model writes the code and tests. I approve every phase before the next one starts. The process is in [docs/WORKFLOW.md](docs/WORKFLOW.md) (in Russian).
 
-Сервис (на 192.168.1.20, user-сервис systemd, шаблон `deploy/trading-nimble.service`):
+## Status & what I'd do differently
 
-```sh
-make install-service                       # копирует юнит, enable, restart (после make setup)
-systemctl --user status|restart|stop|start trading-nimble
-journalctl --user -u trading-nimble -f     # логи
-```
+- **Done:** Phases 0–1 (environment, v0 server, Ollama packaging). The data pipeline and baselines run on a debug export. The 4-bit smoke training run passed twice. The Phase 6 release pipeline and proxy are ready.
+- **Not done:** the cloud training run (not even a trial), temperature calibration (Phase 5) and the `trading-nimble:v1` release. All of these wait for a dataset that passes the readiness bar.
+- **Differently:** I would check that the data has a signal before building serving infrastructure. The readiness gate saved cloud money, but a lot of finished work is now waiting.
+- **Differently:** I would choose the serving format first. Baseline A was scored on the 4-bit server, but production uses Q8_0, and the two differ by 0.054 on average. So the baselines will have to be scored again on the build that ships.
 
-После перезагрузки сервера сервис стартует сам только при включённом linger: `sudo loginctl enable-linger arendator` (команда владельца; сейчас `Linger=no`).
-Сервис держит ≈ 9.6 GB VRAM постоянно (свободно ≈ 2.6 GB из 12) — модели Ollama размером 8–9 GB (qwen3:14b, gemma4:12b и др.) рядом с ним на GPU не поместятся.
-Результаты замеров — `docs/phase1-latency.md`, упаковка в Ollama — `docs/phase1-ollama-packaging.md`.
+---
 
-## Данные (Фаза 2)
-
-Пайплайн `файл → валидация → паспорт → сплиты по времени (без разрыва `group_id`) → дедуп → обучающие примеры` работает на voyager без GPU и без весов (только токенизатор):
-
-```sh
-make tokenizer                                                       # один раз: файлы токенизатора Qwen3.5 в models/tokenizer/
-make data DATASET=data/incoming/<file>.jsonl                          # обучающий файл формата 1.2
-make data DATASET=data/incoming/dataset_2026-01-01_2026-10-19_v1.jsonl DEBUG=1   # отладочный файл формата 1.0
-make data-test                                                        # тесты пайплайна
-```
-
-Файл формата 1.0 принимается только с `DEBUG=1` (`--debug`): недостающие `group_id`/`reach_1r` выводятся, все выходы и паспорт помечены `debug` и суффиксом `-debug`, выводов о качестве по ним делать нельзя.
-Выходы: `data/processed/<dataset_id>[-debug]/{train,valid,test}.jsonl` и `examples-*.jsonl` (не в git); паспорт — `docs/data/passport-*.md` и `reports/phase2/`; конфиг сплита — `configs/splits/`. Правила — `docs/data/README.md`.
-
-## Бейзлайны и метрики (Фаза 3)
-
-```sh
-scripts/baseline_a.sh push && scripts/baseline_a.sh start   # бейзлайн A: скоринг valid/test через сервер, НА GPU-сервере (≈2 ч; status — прогресс)
-scripts/baseline_a.sh fetch                                  # забрать предсказания на voyager (перепроверка 50 id, sha256)
-make baselines DATASET=data/incoming/<file>.jsonl [DEBUG=1]  # B + отчёт A и B: docs/baselines/baselines-<dataset_id>[-debug].md
-# без make (его нет на voyager): PYTHONPATH=. OMP_NUM_THREADS=1 uv run --no-project --with numpy --with pyyaml python -m nimble_training.metrics baselines data/incoming/<file>.jsonl [--debug]
-make metrics-test                                            # тесты метрик и бейзлайнов
-```
-
-Что считается, правила порогов, «верхних 20 %», бутстрепа и `null` — `docs/baselines/README.md`. Отчёт по отладочному файлу помечен DEBUG, выводов о качестве по нему нет.
+Original Russian README (machine setup, service operations): [docs/README.ru.md](docs/README.ru.md). Nimble-v3 is licensed CC BY-NC 4.0; this project is for personal, non-commercial use.
